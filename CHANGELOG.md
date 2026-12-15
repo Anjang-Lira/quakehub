@@ -7,6 +7,13 @@
 
 ---
 
+## 1.24.7 — 主题跟随系统 / 沉浸式边到边
+
+- `themeMode` 新增 `system`（默认），`currentColorScheme` 读 `isSystemInDarkTheme()`；设置 → 显示主题行新增「跟随系统」并排第一。
+- 系统栏图标明暗随 `LocalPalette.isDark` 同步（`isAppearanceLightStatusBars/NavigationBars`）。
+- 沉浸式：根容器去掉 `windowInsetsPadding(safeDrawing)`，地图整幅铺到状态栏/导航条下方；rail、面板、HUD、筛选条、活动带、图例、回放条、秒表、收起态卡片、顶部进度条统一包进内缩 Box。
+- API 29+ 关闭 `isStatusBarContrastEnforced` / `isNavigationBarContrastEnforced`，状态栏与导航条真正透明。
+
 ## 1.24.6 — 启动动画 / 顶部细进度条
 
 - 启动动画（`launchAnim`，key `launch_anim`，默认开）：黑色舞台 + 逐笔描出的地震波形（包络 sin²(πt) × 三段正弦叠加，420 段折线，`PathMeasure` 取笔尖画发光点，accent→amber→accent 渐变描边），字标延后 260 ms 淡入，底部 180×2 dp 圆头细进度条同步填满，1.5 s 结束、淡出 340 ms。
