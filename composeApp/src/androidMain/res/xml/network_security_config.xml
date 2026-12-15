@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <!-- 中央气象台 nmc.cn 与中国天气网 weather.com.cn 只有 http 端点可用，单独放行明文 -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">nmc.cn</domain>
-        <domain includeSubdomains="true">weather.com.cn</domain>
-    </domain-config>
-</network-security-config>
