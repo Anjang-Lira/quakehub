@@ -77,6 +77,8 @@ data class AppSettings(
     val betaAtten: String = "jma",
     /** 地图密度热力层 */
     val betaHeat: Boolean = false,
+    /** 激进 MD3：更大圆角、药丸 chip、更厚的容器色阶 */
+    val md3Bold: Boolean = false,
     /** 事件备注："uid\t文本" */
     val betaNotes: Set<String> = emptySet(),
     /** 震级配色方案 id */
@@ -167,6 +169,7 @@ class SettingsStore(context: Context) {
             betaAtten = prefs.getString("b_atten", def.betaAtten) ?: def.betaAtten,
             betaHeat = prefs.getBoolean("b_heat", def.betaHeat),
             betaNotes = prefs.getStringSet("b_notes", def.betaNotes) ?: def.betaNotes,
+            md3Bold = prefs.getBoolean("md3_bold", def.md3Bold),
             magScheme = prefs.getString("mag_scheme", def.magScheme) ?: def.magScheme,
             weatherAlerts = prefs.getBoolean("weather_alerts", def.weatherAlerts),
             weatherLocalOnly = prefs.getBoolean("weather_local", def.weatherLocalOnly),
@@ -233,6 +236,7 @@ class SettingsStore(context: Context) {
             putString("b_atten", next.betaAtten)
             putBoolean("b_heat", next.betaHeat)
             putStringSet("b_notes", next.betaNotes)
+            putBoolean("md3_bold", next.md3Bold)
             putString("mag_scheme", next.magScheme)
             putBoolean("weather_alerts", next.weatherAlerts)
             putBoolean("weather_local", next.weatherLocalOnly)

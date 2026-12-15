@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -82,9 +83,8 @@ fun WaveClock(
     Box(
         modifier
             .width(238.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(p.surface.copy(alpha = 0.94f))
-            .border(1.dp, p.line, RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(8.dp))
+            .background(p.surface)
             .clickable { onClick() }
     ) {
         // 左侧竖条：颜色只表达紧迫程度，不做渐变
@@ -100,7 +100,7 @@ fun WaveClock(
                 Text(
                     "波面到达",
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     letterSpacing = 1.2.sp,
                     color = p.textDim
                 )
@@ -108,7 +108,7 @@ fun WaveClock(
                 Text(
                     "M${Fmt.num(q.mag, 1)}",
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = p.textDim
                 )
             }
@@ -124,7 +124,7 @@ fun WaveClock(
                 Text(
                     if (sLeft > 0) "s 后 S 波" else "S 波已到",
                     style = QType.monoLabel,
-                    fontSize = 9.5.sp,
+                    fontSize = 11.sp,
                     color = tone.copy(alpha = 0.86f),
                     modifier = Modifier.padding(bottom = 6.dp)
                 )
@@ -132,7 +132,7 @@ fun WaveClock(
                 Text(
                     q.place,
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = p.textDim,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -165,20 +165,20 @@ fun WaveClock(
                 Text(
                     if (pLeft > 0) "P %+.1fs".format(pLeft) else "P 已过 %.1fs".format(-pLeft),
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = p.textDim
                 )
                 Text(
                     if (sLeft > 0) "S %+.1fs".format(sLeft) else "S 已过 %.1fs".format(-sLeft),
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     color = tone
                 )
                 Text(
                     "${Fmt.num(dist, 0)} km",
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = p.textDim
                 )
             }
@@ -186,7 +186,7 @@ fun WaveClock(
             Text(
                 "此处推定烈度 ${Shaking.csisLabel(csis)} · 深 ${Fmt.num(q.depthKm, 0)} km · 点此定位",
                 style = QType.monoLabel,
-                fontSize = 8.5.sp,
+                fontSize = 11.sp,
                 color = p.textDim.copy(alpha = 0.8f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

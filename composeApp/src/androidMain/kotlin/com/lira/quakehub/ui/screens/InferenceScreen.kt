@@ -143,7 +143,7 @@ fun InferenceScreen(
                                         Modifier
                                             .width(54.dp)
                                             .height(3.dp)
-                                            .clip(RoundedCornerShape(2.dp))
+                                            .clip(RoundedCornerShape(8.dp))
                                             .background(p.surfaceHigher)
                                     ) {
                                         Box(
@@ -154,7 +154,7 @@ fun InferenceScreen(
                                         )
                                     }
                                 }
-                                Text(c.detail, style = QType.monoLabel, color = p.textDim.copy(alpha = 0.75f), fontSize = 9.sp)
+                                Text(c.detail, style = QType.monoLabel, color = p.textDim.copy(alpha = 0.75f), fontSize = 11.sp)
                             }
                         }
                     }
@@ -201,7 +201,7 @@ fun InferenceScreen(
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "以 M≥Mc 的观测年化速率按 G-R 关系外推；小样本下方差很大，仅表示相对量级。",
-                            style = MaterialTheme.typography.bodySmall, color = p.textDim, fontSize = 10.sp
+                            style = MaterialTheme.typography.bodySmall, color = p.textDim, fontSize = 11.sp
                         )
                     }
                 }
@@ -245,7 +245,7 @@ fun InferenceScreen(
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "n(t)=K/(t+c)^p，c=1.2 h，p 在 0.6–1.6 网格最小二乘搜索；柱为观测频次/小时。",
-                            style = MaterialTheme.typography.bodySmall, color = p.textDim, fontSize = 10.sp
+                            style = MaterialTheme.typography.bodySmall, color = p.textDim, fontSize = 11.sp
                         )
                     }
                 }
@@ -262,7 +262,7 @@ fun InferenceScreen(
                             "数据规模取决于本地归档量，首次使用样本少时结论不稳定。",
                         style = MaterialTheme.typography.bodySmall,
                         color = p.textDim,
-                        fontSize = 10.5.sp
+                        fontSize = 11.sp
                     )
                 }
                 Spacer(Modifier.height(14.dp))
@@ -277,7 +277,7 @@ private fun StatCell(label: String, value: String, modifier: Modifier = Modifier
     val p = LocalPalette.current
     Column(
         modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(p.surfaceHigh)
             .padding(horizontal = 10.dp, vertical = 7.dp)
     ) {
@@ -318,7 +318,7 @@ private fun WaveCalculator() {
         Spacer(Modifier.height(4.dp))
         Text(
             "S-P 时间 ≈ 距离 ÷ 8 km/s，可用于粗略判断震中距。",
-            style = MaterialTheme.typography.bodySmall, color = p.textDim, fontSize = 10.sp
+            style = MaterialTheme.typography.bodySmall, color = p.textDim, fontSize = 11.sp
         )
     }
 }
@@ -333,9 +333,9 @@ private fun NumField(label: String, value: String, onChange: (String) -> Unit, m
             Modifier
                 .fillMaxWidth()
                 .height(32.dp)
-                .clip(RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(p.surfaceHigh)
-                .border(1.dp, p.line, RoundedCornerShape(4.dp))
+                .border(1.dp, p.line, RoundedCornerShape(8.dp))
                 .padding(horizontal = 8.dp),
             contentAlignment = Alignment.CenterStart
         ) {

@@ -21,7 +21,7 @@ fun BetaApp(container: AppContainer) {
     LaunchedEffect(settings.magScheme) {
         SeismoPalette.scheme = MagScheme.entries.firstOrNull { it.id == settings.magScheme } ?: MagScheme.JMA_MAG
     }
-    QuakeHubTheme(settings.themeMode) {
+    QuakeHubTheme(settings.themeMode, settings.md3Bold) {
         val base = LocalDensity.current
         val scale = settings.uiScale.coerceIn(0.85f, 2.0f)
         CompositionLocalProvider(LocalDensity provides Density(base.density * scale, base.fontScale)) {

@@ -61,8 +61,8 @@ private fun BarChip(label: String, value: String, color: Color) {
         Spacer(Modifier.width(5.dp))
         Text(
             label,
-            fontSize = 9.5.sp,
-            lineHeight = 11.sp,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
             color = LocalPalette.current.textDim,
             maxLines = 1,
             softWrap = false
@@ -72,7 +72,7 @@ private fun BarChip(label: String, value: String, color: Color) {
             value,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
-            lineHeight = 12.sp,
+            lineHeight = 15.sp,
             fontWeight = FontWeight.SemiBold,
             color = LocalPalette.current.text,
             maxLines = 1,
@@ -131,8 +131,8 @@ fun MagHeroCard(
                     else -> "最新 · ${Fmt.time(q.timeMs)}"
                 },
                 style = QType.monoLabel,
-                fontSize = 8.5.sp,
-                lineHeight = 10.sp,
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
                 letterSpacing = 0.4.sp,
                 color = if (replayMode) p.amber else if (ageSec < 300) p.accent else p.textDim,
                 maxLines = 1,
@@ -140,21 +140,21 @@ fun MagHeroCard(
             )
             Spacer(Modifier.weight(1f))
             if (q.status == "synthetic") {
-                Text("模拟", fontSize = 8.5.sp, lineHeight = 10.sp, color = p.amber, maxLines = 1)
+                Text("模拟", fontSize = 11.sp, lineHeight = 14.sp, color = p.amber, maxLines = 1)
                 Spacer(Modifier.width(6.dp))
             } else if (q.status != "reviewed") {
-                Text("速报", fontSize = 8.5.sp, lineHeight = 10.sp, color = p.amber, maxLines = 1)
+                Text("速报", fontSize = 11.sp, lineHeight = 14.sp, color = p.amber, maxLines = 1)
                 Spacer(Modifier.width(6.dp))
             }
             if (onReplay != null && !replayMode) {
                 Text(
                     "回放",
-                    fontSize = 9.sp,
-                    lineHeight = 10.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
                     color = p.amber,
                     maxLines = 1,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { onReplay() }
                         .padding(horizontal = 4.dp, vertical = 2.dp)
                 )
@@ -169,15 +169,15 @@ fun MagHeroCard(
             Modifier
                 .fillMaxWidth()
                 .height(if (compact) 78.dp else 86.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(magBg)
                 .padding(start = 10.dp, end = 9.dp, top = 7.dp, bottom = 6.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (replayMode) "回放震级" else "最新震级",
-                    fontSize = 9.5.sp,
-                    lineHeight = 11.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
                     letterSpacing = 1.2.sp,
                     color = onMag.copy(alpha = 0.78f),
                     maxLines = 1,
@@ -188,8 +188,8 @@ fun MagHeroCard(
                     Text(
                         "震度 $shLabel",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        lineHeight = 11.sp,
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
                         color = onMag.copy(alpha = 0.9f),
                         maxLines = 1,
                         softWrap = false
@@ -227,8 +227,8 @@ fun MagHeroCard(
         Text(
             Fmt.time(q.timeMs, if (settings.useUtc) Fmt.UTC else Fmt.LOCAL) + " ごろ",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.5.sp,
-            lineHeight = 11.sp,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
             color = p.textDim,
             maxLines = 1,
             softWrap = false
@@ -247,7 +247,7 @@ fun MagHeroCard(
 
         // ④ 取值行：标签左、大号数值右、行末色条
         MetricRow("深度", "${Fmt.num(q.depthKm, 0)} km", depthBarColor(q.depthKm), big = true)
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line.copy(alpha = 0.65f)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(p.sunken))
         MetricRow(
             "距你",
             if (dist == null) "—" else "${Fmt.num(dist, 0)} km",
@@ -261,7 +261,7 @@ fun MagHeroCard(
             Modifier
                 .fillMaxWidth()
                 .height(24.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(p.surfaceHigher)
                 .padding(horizontal = 7.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -277,8 +277,8 @@ fun MagHeroCard(
                 Text(
                     "推定 震度${Shindo.labelFor(siteShindo)}",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 9.5.sp,
-                    lineHeight = 11.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = Shindo.colorFor(siteShindo),
                     maxLines = 1,
@@ -287,7 +287,7 @@ fun MagHeroCard(
             } else if (dist != null) {
                 Text(
                     "无本地台站估计",
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = p.textDim,
                     maxLines = 1,
                     softWrap = false
@@ -380,13 +380,12 @@ fun EewBanner(
     Surface(
         color = c,
         contentColor = onColor,
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(2.dp, onColor.copy(alpha = 0.55f)),
+        shape = RoundedCornerShape(12.dp),
         modifier = modifier.widthIn(min = 520.dp, max = 720.dp)
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).alpha(a).background(onColor, RoundedCornerShape(4.dp)))
+                Box(Modifier.size(7.dp).alpha(a).background(onColor, RoundedCornerShape(8.dp)))
                 Spacer(Modifier.width(7.dp))
                 Text(
                     if (replayMode) "回放速报 · 演示" else "紧急地震速报 · 推定",
@@ -399,13 +398,13 @@ fun EewBanner(
                     Spacer(Modifier.width(6.dp))
                     Text(
                         "非实时",
-                        fontSize = 9.sp,
+                        fontSize = 11.sp,
                         letterSpacing = 0.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = onColor,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .border(1.dp, onColor.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(8.dp))
+                            .border(1.dp, onColor.copy(alpha = 0.7f), RoundedCornerShape(8.dp))
                             .padding(horizontal = 4.dp, vertical = 1.dp)
                     )
                 }
@@ -418,7 +417,7 @@ fun EewBanner(
                 )
                 Spacer(Modifier.width(8.dp))
                 Box(
-                    Modifier.size(26.dp).clip(RoundedCornerShape(4.dp)).clickable { onClose() },
+                    Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).clickable { onClose() },
                     contentAlignment = Alignment.Center
                 ) { QIcon(QI.Close, onColor.copy(alpha = 0.8f), 14.dp) }
             }
@@ -460,7 +459,7 @@ fun EewBanner(
                             (dist?.let { " · 距你 ${Fmt.num(it, 0)} km" } ?: "") +
                             (siteShindo?.let { " · 此处推定 ${Shindo.labelFor(it)}" } ?: ""),
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.5.sp,
+                        fontSize = 11.sp,
                         color = onColor.copy(alpha = 0.9f),
                         maxLines = 1,
                         softWrap = false
@@ -471,18 +470,18 @@ fun EewBanner(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "P/S 波面已从震中扩散，点击定位震中",
-                    fontSize = 9.5.sp,
+                    fontSize = 11.sp,
                     color = onColor.copy(alpha = 0.8f)
                 )
                 Spacer(Modifier.weight(1f))
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(onColor.copy(alpha = 0.16f))
                         .clickable { onLocate() }
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Text("定位震中", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = onColor)
+                    Text("定位震中", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = onColor)
                 }
             }
         }

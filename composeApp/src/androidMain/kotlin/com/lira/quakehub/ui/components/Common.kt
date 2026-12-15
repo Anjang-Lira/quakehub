@@ -19,17 +19,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lira.quakehub.ui.LocalMd3Bold
 import com.lira.quakehub.ui.LocalPalette
 import com.lira.quakehub.ui.QType
 import com.lira.quakehub.ui.magColor
@@ -45,12 +48,14 @@ fun Panel(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
     val p = LocalPalette.current
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(p.surface)
-            .border(BorderStroke(1.dp, p.line), RoundedCornerShape(10.dp))
+    val shape = MaterialTheme.shapes.large
+    androidx.compose.material3.Surface(
+        modifier = modifier,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp
     ) {
+        Column {
         if (title != null) {
             Row(
                 modifier = Modifier
@@ -61,10 +66,7 @@ fun Panel(
             ) {
                 Text(
                     title,
-                    fontSize = 11.5.sp,
-                    lineHeight = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.2.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     color = p.text,
                     maxLines = 1,
                     softWrap = false
@@ -84,9 +86,9 @@ fun Panel(
                 }
                 trailing?.invoke()
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
         }
         Column(Modifier.padding(contentPadding), content = content)
+        }
     }
 }
 
@@ -98,17 +100,21 @@ fun TinyChip(
     filled: Boolean = false
 ) {
     val p = LocalPalette.current
+    val alpha = if (filled) 0.20f else 0.11f
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(3.dp))
-            .background(if (filled) color.copy(alpha = 0.14f) else Color.Transparent)
-            .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(3.dp))
+            .clip(RoundedCornerShape(8.dp))
+            .background(color.copy(alpha = alpha))
             .padding(horizontal = 5.dp, vertical = 1.5.dp)
     ) {
         Text(text, style = QType.monoLabel, color = color, maxLines = 1)
     }
 }
 
+/**
+ * M3 filter chip 的度量：高 32 dp、圆角 8 dp、label-large；选中态用 secondary-container 填充，
+ * 未选中用 outline 描边——这是 MD3 chip 的原样规格，不是自造的小方块。
+ */
 @Composable
 fun HChip(
     text: String,
@@ -117,30 +123,25 @@ fun HChip(
     modifier: Modifier = Modifier
 ) {
     val p = LocalPalette.current
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(2.dp))
-            .background(if (selected) p.accentSoft.copy(alpha = 0.55f) else Color.Transparent)
-            .clickable { onClick() }
-            .padding(horizontal = 7.dp, vertical = 3.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    val bold = LocalMd3Bold.current
+    Surface(
+        modifier = modifier.padding(end = 6.dp).clickable { onClick() },
+        shape = if (bold) RoundedCornerShape(50) else RoundedCornerShape(8.dp),
+        color = if (selected) p.chipBg else Color.Transparent,
+        border = if (selected) null else BorderStroke(1.dp, p.outlineC.copy(alpha = 0.5f))
     ) {
-        Text(
-            text,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-            fontSize = 10.sp,
-            lineHeight = 12.sp,
-            color = if (selected) p.accent else p.textDim,
-            maxLines = 1,
-            softWrap = false
-        )
-        Spacer(Modifier.height(2.dp))
         Box(
-            Modifier
-                .height(1.5.dp)
-                .width(if (selected) 14.dp else 0.dp)
-                .background(if (selected) p.accent else Color.Transparent)
-        )
+            Modifier.height(if (bold) 38.dp else 32.dp).padding(horizontal = if (bold) 16.dp else 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) p.onChip else p.textDim,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }
 
@@ -155,8 +156,8 @@ fun GhostButton(
     val p = LocalPalette.current
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
-            .border(1.dp, p.line, RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(8.dp))
+            .background(p.surfaceHigh)
             .clickable { onClick() }
             .padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -175,9 +176,8 @@ fun MagBadge(mag: Double, size: Dp = 46.dp, dim: Boolean = false) {
     Box(
         modifier = Modifier
             .size(size)
-            .clip(RoundedCornerShape(2.dp))
-            .background(c.copy(alpha = if (dim) 0.05f else 0.10f))
-            .border(1.dp, c.copy(alpha = 0.35f), RoundedCornerShape(2.dp)),
+            .clip(RoundedCornerShape(8.dp))
+            .background(c.copy(alpha = if (dim) 0.07f else 0.15f)),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -188,7 +188,7 @@ fun MagBadge(mag: Double, size: Dp = 46.dp, dim: Boolean = false) {
                 color = c,
                 fontWeight = FontWeight.SemiBold
             )
-            Text("M", style = QType.monoLabel, fontSize = 8.sp, color = c.copy(alpha = 0.7f))
+            Text("M", style = QType.monoLabel, fontSize = 11.sp, color = c.copy(alpha = 0.7f))
         }
     }
 }
@@ -238,14 +238,21 @@ fun KVRow(
     }
 }
 
+/** 分隔用「凹槽」而不是「画出来的线」：颜色取沉底槽，读起来是结构缝，不是描边 */
 @Composable
-fun HLine(color: Color = LocalPalette.current.line, modifier: Modifier = Modifier) {
+fun HLine(color: Color = LocalPalette.current.sunken, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(color))
 }
 
 @Composable
-fun VLine(color: Color = LocalPalette.current.line, modifier: Modifier = Modifier) {
+fun VLine(color: Color = LocalPalette.current.sunken, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxHeight().width(1.dp).background(color))
+}
+
+/** 段落之间的呼吸：一条 6 dp 的沉底槽，取代满屏 1 dp 细线 */
+@Composable
+fun Gutter(height: androidx.compose.ui.unit.Dp = 6.dp, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(height).background(LocalPalette.current.sunken))
 }
 
 @Composable
@@ -253,30 +260,22 @@ fun StatusDot(color: Color, size: Dp = 6.dp) {
     Box(Modifier.size(size).clip(RoundedCornerShape(size)).background(color))
 }
 
+/** 直接用 M3 Switch：轨道 52×32、滑块 24/16，thumb 与 track 全部走 colorScheme */
 @Composable
 fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
-    val p = LocalPalette.current
-    val track = if (checked) p.accent.copy(alpha = 0.85f) else p.surfaceHigher
-    val knob = if (checked) Color(0xFF06201C) else p.textDim
-    Row(
-        modifier = Modifier
-            .width(34.dp)
-            .height(17.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(track)
-            .border(1.dp, if (checked) p.accent.copy(alpha = 0.6f) else p.line, RoundedCornerShape(9.dp))
-            .clickable(enabled = enabled) { onChange(!checked) }
-            .padding(horizontal = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (checked) Arrangement.End else Arrangement.Start
-    ) {
-        Box(
-            Modifier
-                .size(11.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(knob)
+    androidx.compose.material3.Switch(
+        checked = checked,
+        onCheckedChange = onChange,
+        enabled = enabled,
+        colors = androidx.compose.material3.SwitchDefaults.colors(
+            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+            checkedTrackColor = MaterialTheme.colorScheme.primary,
+            checkedBorderColor = Color.Transparent,
+            uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            uncheckedBorderColor = MaterialTheme.colorScheme.outline
         )
-    }
+    )
 }
 
 @Composable
@@ -291,10 +290,14 @@ fun EmptyHint(text: String, modifier: Modifier = Modifier) {
 fun SectionLabel(text: String, trailing: String? = null) {
     val p = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 6.dp),
+        Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text, style = QType.label, color = p.textDim)
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            color = p.textDim
+        )
         if (trailing != null) {
             Spacer(Modifier.weight(1f))
             Text(trailing, style = QType.monoLabel, color = p.textDim.copy(alpha = 0.8f))
@@ -326,15 +329,15 @@ fun ScreenHead(
                         maxLines = 1
                     )
                     Spacer(Modifier.width(7.dp))
-                    Box(Modifier.weight(1f).height(1.dp).background(p.line))
+                    Spacer(Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(3.dp))
                 Text(
                     subtitle,
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                     color = p.textDim,
-                    fontSize = 8.5.sp,
-                    lineHeight = 10.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

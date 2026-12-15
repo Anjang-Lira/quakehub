@@ -84,7 +84,7 @@ fun ActivityRibbon(
             Text(
                 if (eqMag > 0.0) "24H 能量 ≈ M${Fmt.num(eqMag, 1)}" else "24H 能量 —",
                 style = QType.monoLabel,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 color = p.amber,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -96,7 +96,7 @@ fun ActivityRibbon(
                     if (cluster > 0) append(" · 震群 ").append(cluster)
                 },
                 style = QType.monoLabel,
-                fontSize = 9.sp,
+                fontSize = 11.sp,
                 color = if (cluster > 0) p.accent else p.textDim,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -107,7 +107,7 @@ fun ActivityRibbon(
             // 时间刻度
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 listOf("−24h", "−18", "−12", "−6", "现在").forEach {
-                    Text(it, style = QType.monoLabel, fontSize = 8.sp, color = p.textDim.copy(alpha = 0.7f))
+                    Text(it, style = QType.monoLabel, fontSize = 11.sp, color = p.textDim.copy(alpha = 0.7f))
                 }
             }
             Spacer(Modifier.height(1.dp))

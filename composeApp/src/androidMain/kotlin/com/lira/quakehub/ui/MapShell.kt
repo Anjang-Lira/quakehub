@@ -7,6 +7,8 @@ import com.lira.quakehub.data.FeedSource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,10 +24,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -578,9 +583,10 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         var panelW by remember(maxWidth) { mutableStateOf((maxWidth * 0.17f).coerceIn(320.dp, 440.dp)) }
+        val railW = 80.dp
         val effW = if (panelOpen) panelW else 0.dp
-        // SREV 把信息列放左边、地图铺右边，这里跟着走
-        val insetLeft = with(density) { (effW + 12.dp).toPx() }
+        // 地图左缘让位：M3 导航栏 80 dp + 面板 + 12 dp 缝
+        val insetLeft = with(density) { (railW + effW + 12.dp).toPx() }
         val limitW = maxWidth
 
         // ---------------- 地图 ----------------
@@ -670,39 +676,43 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
             )
         }
 
-        MapLegend(
-            showIntensity = map.showIntensity,
-            intensityText = focusQuake?.let { quakeShindoLabel(it) },
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 96.dp)
-        )
-
-        // 右上角：此处推定震度 → 该做什么（J-Quake 同款结构，中文动作版）
-        if (!replay.active) {
-            ActionCard(
-                shindo = heroShindo,
-                place = heroQuake?.place,
-                distKm = heroDist,
-                modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 236.dp)
-            )
-        }
-
-        // 右侧气象预警浮窗：挂在图例下方，不抢震级的主视觉
-        androidx.compose.animation.AnimatedVisibility(
-            visible = wToast != null && settings.weatherFloat,
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 386.dp),
-            enter = androidx.compose.animation.fadeIn() +
-                androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 2 }),
-            exit = androidx.compose.animation.fadeOut() +
-                androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it / 2 })
+        // ---------------- 右侧信息列：图例 → 行动卡 → 气象预警 ----------------
+        // 三块统一放进一个 Column，间距 8 dp，不再各自用固定 top 偏移（那才会互相压）
+        Column(
+            Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = 16.dp, top = 68.dp, bottom = 96.dp)
+                .width(260.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val a = wToast
-            if (a != null) {
-                WeatherFloatHost(
-                    alert = a,
-                    untilMs = wToastUntil,
-                    speaking = wToastSpeak,
-                    onDismiss = { wToast = null; wToastSpeak = false }
+            MapLegend(
+                showIntensity = map.showIntensity,
+                intensityText = focusQuake?.let { quakeShindoLabel(it) }
+            )
+            if (!replay.active) {
+                ActionCard(
+                    shindo = heroShindo,
+                    place = heroQuake?.place,
+                    distKm = heroDist
                 )
+            }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = wToast != null && settings.weatherFloat,
+                enter = androidx.compose.animation.fadeIn() +
+                    androidx.compose.animation.slideInVertically(initialOffsetY = { -it / 3 }),
+                exit = androidx.compose.animation.fadeOut()
+            ) {
+                val a = wToast
+                if (a != null) {
+                    WeatherFloatHost(
+                        alert = a,
+                        untilMs = wToastUntil,
+                        speaking = wToastSpeak,
+                        onDismiss = { wToast = null; wToastSpeak = false }
+                    )
+                }
             }
         }
 
@@ -733,7 +743,7 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 12.dp, bottom = 70.dp)
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(p.background.copy(alpha = 0.72f))
                     .padding(horizontal = 6.dp, vertical = 4.dp)
             ) {
@@ -803,11 +813,17 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
             }
         }
 
-        // ---------------- 底部左：聚焦卡片 + 筛选 ----------------
+        // ---------------- 底部左：筛选（压在活动带之上，让开 rail + 面板） ----------------
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = effW + 12.dp, bottom = if (replay.active || er.active) 100.dp else 62.dp)
+                .padding(
+                    start = railW + effW + 16.dp,
+                    bottom = when {
+                        replay.active || er.active -> 168.dp
+                        else -> 88.dp
+                    }
+                )
         ) {
             FilterBar(
                 hours = map.hours,
@@ -835,7 +851,7 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
                 onPick = { q -> focus(q.uid, 3.0f); tab = Tab.Live },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(start = effW + 12.dp, end = 12.dp, bottom = 0.dp)
+                    .padding(start = railW + effW + 16.dp, end = 16.dp, bottom = 8.dp)
             )
         }
 
@@ -860,7 +876,7 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
                     onClick = { focus(clockQuake.uid, 3.2f) },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 12.dp, bottom = 62.dp)
+                        .padding(end = 16.dp, bottom = 110.dp)
                 )
             }
         }
@@ -876,7 +892,7 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
                 },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(start = effW + 12.dp, end = 12.dp, bottom = 12.dp)
+                    .padding(start = railW + effW + 16.dp, end = 16.dp, bottom = 12.dp)
             )
         }
 
@@ -887,16 +903,52 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
                 onExit = { stopEventReplay() },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(start = effW + 12.dp, end = 12.dp, bottom = if (replay.active) 100.dp else 12.dp)
+                    .padding(start = railW + effW + 16.dp, end = 16.dp, bottom = if (replay.active) 96.dp else 12.dp)
             )
         }
 
-        // ---------------- 右侧悬浮侧栏 ----------------
+        // ---------------- M3 NavigationRail：窗口左缘，只放图标 ----------------
+        // 规格：容器 80 dp、24 dp 图标、56×32 药丸指示器（secondary-container）、目的地高 60 dp
+        NavigationRail(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxHeight(),
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            header = {
+                Tip(if (panelOpen) "收起面板" else "展开面板", TipSide.Right) {
+                    androidx.compose.material3.FilledTonalIconButton(
+                        onClick = { panelOpen = !panelOpen },
+                        modifier = Modifier.padding(bottom = 8.dp).size(48.dp),
+                        colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    ) {
+                        QIcon(
+                            QI.Chevron, MaterialTheme.colorScheme.onSecondaryContainer, 24.dp,
+                            Modifier.rotate(if (panelOpen) 0f else 180f)
+                        )
+                    }
+                }
+            }
+        ) {
+            Tab.entries.forEach { t ->
+                Tip(t.label, TipSide.Right) {
+                    NavigationRailItem(
+                        selected = t == tab,
+                        onClick = { tab = t; panelOpen = true },   // 点图标必然展开面板
+                        icon = { QIcon(t.icon, if (t == tab) p.text else p.textDim, 24.dp) }
+                    )
+                }
+            }
+        }
+
+        // ---------------- 悬浮侧栏 ----------------
         if (panelOpen) {
             Row(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .padding(start = 10.dp, top = 10.dp, bottom = 10.dp)
+                    .padding(start = railW + 8.dp, top = 10.dp, bottom = 10.dp)
                     .width(panelW)
                     .fillMaxHeight()
             ) {
@@ -937,81 +989,81 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
                 ) { GripDots() }
             }
         } else {
-            // 收起后只留一枚书签式竖条，挂在右上角
-            BookmarkTab(
-                alive = latest != null,
-                magText = latest?.let { Fmt.num(it.mag, 1) },
-                magColor = latest?.let { magColor(it.mag) },
+            // 收起后用一张「最新地震」卡片占住左上角，点它即展开面板
+            CollapsedLatestCard(
+                q = latest,
                 onOpen = { panelOpen = true },
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 96.dp, end = 8.dp)
+                    .align(Alignment.TopStart)
+                    .padding(top = 12.dp, start = railW + 8.dp)
             )
         }
     }
 }
 
 /**
- * 书签式展开按钮：竖排文字 + 顶部震级小方块，
- * 收起侧栏后它就是唯一的入口，鼠标悬停会提示「展开面板」。
+ * 收起侧栏后的「最新地震」卡片：挂在左上角，震级 + 地名 + 时间深度一屏可见，
+ * 整卡可点，点一下侧栏就展开。它是收起态唯一的信息与入口，不再额外画书签条。
  */
 @Composable
-private fun BookmarkTab(
-    alive: Boolean,
-    magText: String?,
-    magColor: Color?,
+private fun CollapsedLatestCard(
+    q: Quake?,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val p = LocalPalette.current
-    Tip("展开面板", TipSide.Left) {
-        Column(
-            modifier
-                .clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp))
-                .background(p.surface)
-                .border(1.dp, p.line, RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp))
-                .clickable { onOpen() }
-                .padding(vertical = 8.dp, horizontal = 5.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+    Tip("展开面板", TipSide.Right) {
+        androidx.compose.material3.Surface(
+            modifier = modifier.width(258.dp).clickable { onOpen() },
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
-            BrandMark(18)
-            Spacer(Modifier.height(6.dp))
-            if (magText != null && magColor != null) {
-                Box(
-                    Modifier
-                        .width(26.dp)
-                        .height(22.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(magColor),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        magText,
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontSize = 11.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                        color = if (magColor.luminance() > 0.62f) Color(0xFF14100A) else Color.White,
-                        maxLines = 1,
-                        softWrap = false
-                    )
+            Row(
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (q != null) {
+                    val c = magColor(q.mag)
+                    Box(
+                        Modifier
+                            .size(width = 48.dp, height = 44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(c),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            Fmt.num(q.mag, 1),
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            fontSize = 20.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = if (c.luminance() > 0.62f) Color(0xFF14100A) else Color.White,
+                            maxLines = 1, softWrap = false
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            q.place,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = p.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "${Fmt.timeShort(q.timeMs)} · 深 ${Fmt.num(q.depthKm, 0)}km",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = p.textDim,
+                            maxLines = 1
+                        )
+                    }
+                    QIcon(QI.Chevron, p.textDim, 16.dp, Modifier.rotate(180f))
+                } else {
+                    StatusDot(p.textDim, 6.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("等待数据…", style = MaterialTheme.typography.bodyMedium, color = p.textDim)
                 }
-                Spacer(Modifier.height(6.dp))
             }
-            Box(Modifier.width(1.dp).height(14.dp).background(p.line))
-            Spacer(Modifier.height(6.dp))
-            // 竖排文字
-            "实时监测".forEach { ch ->
-                Text(
-                    ch.toString(),
-                    fontSize = 11.sp,
-                    lineHeight = 13.sp,
-                    color = if (alive) p.text else p.textDim,
-                    maxLines = 1
-                )
-                Spacer(Modifier.height(1.dp))
-            }
-            Spacer(Modifier.height(4.dp))
-            QIcon(QI.Chevron, p.accent, 13.dp, Modifier.rotate(180f))
         }
     }
 }
@@ -1076,77 +1128,50 @@ private fun PanelCard(
     body: @Composable () -> Unit
 ) {
     val p = LocalPalette.current
-    val shape = RoundedCornerShape(12.dp)
     val clock = rememberNow(1000)
-    Row(
-        modifier
-            .clip(shape)
-            .background(p.surface)
-            .border(1.dp, p.line, shape)
+    androidx.compose.material3.Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 2.dp
     ) {
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-        // ── 常驻监测块：最新震情 + 波形 + P/S 状态（挂机时这三点一直可见）──
-        // ── 地震展示：主位置，压在页签之上 ──
-        if (latest != null) {
-            MagHeroCard(
-                q = latest,
-                settings = settings,
-                now = replayAtMs ?: clock,
-                compact = compact,
-                replayMode = replayAtMs != null,
-                onReplay = { onReplayLatest(latest) },
-                onClick = { onFocusLatest(latest) }
-            )
-        } else {
+        Column(Modifier.fillMaxHeight()) {
+            // M3 side sheet 头部：只放标题，收/展交给左缘 rail 顶部那一枚按钮，全局仅此一处
             Row(
-                Modifier.fillMaxWidth().background(p.surfaceHigh).padding(12.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(start = 16.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                StatusDot(p.textDim, 6.dp)
-                Spacer(Modifier.width(6.dp))
-                Text("等待数据…", style = QType.monoLabel, color = p.textDim)
+                Text(tab.label, style = MaterialTheme.typography.titleMedium, color = p.text)
             }
-        }
 
-        HorizontalDivider(color = p.line)
-
-        Box(Modifier.weight(1f).fillMaxWidth()) { body() }
-        }
-
-        Box(Modifier.width(1.dp).fillMaxHeight().background(p.line))
-        // 竖向图标条：贴着面板右缘，只放图标，文字全靠悬停提示（SREV 的四枚按钮）
-        Column(
-            Modifier
-                .width(38.dp)
-                .fillMaxHeight()
-                .background(p.surfaceHigh)
-                .padding(vertical = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Tip("收起面板", TipSide.Left) {
-                Box(
-                    Modifier
-                        .size(26.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable { onCollapse() },
-                    contentAlignment = Alignment.Center
-                ) { QIcon(QI.Chevron, p.textDim, 13.dp, Modifier.rotate(180f)) }
-            }
-            Spacer(Modifier.height(8.dp))
-            Tab.entries.forEach { t ->
-                val on = t == tab
-                Tip(t.label, TipSide.Left) {
-                    Box(
-                        Modifier
-                            .padding(vertical = 2.dp)
-                            .size(30.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (on) p.accentSoft else Color.Transparent)
-                            .clickable { onTab(t) },
-                        contentAlignment = Alignment.Center
-                    ) { QIcon(t.icon, if (on) p.accent else p.textDim, 15.dp) }
+            // 常驻监测块：最新震情 + 波形 + P/S 状态（挂机时这三点一直可见）
+            if (latest != null) {
+                MagHeroCard(
+                    q = latest,
+                    settings = settings,
+                    now = replayAtMs ?: clock,
+                    compact = compact,
+                    replayMode = replayAtMs != null,
+                    onReplay = { onReplayLatest(latest) },
+                    onClick = { onFocusLatest(latest) }
+                )
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().background(p.surfaceHigh).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StatusDot(p.textDim, 6.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text("等待数据…", style = MaterialTheme.typography.bodyMedium, color = p.textDim)
                 }
             }
+
+            Box(Modifier.fillMaxWidth().height(1.dp).background(p.sunken))
+
+            Box(Modifier.weight(1f).fillMaxWidth()) { body() }
         }
     }
 }
@@ -1193,9 +1218,9 @@ private fun FocusCard(
     val caption = if (q.shindo != null) "震度" else if (q.intensity != null) "烈度" else "推定"
 
     Surface(
-        color = p.surface,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, p.lineStrong),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = 3.dp,
         modifier = modifier.widthIn(min = 420.dp, max = 560.dp)
     ) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp)) {
@@ -1366,7 +1391,7 @@ private fun GripDots() {
                 Modifier
                     .width(3.dp)
                     .height(3.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(p.lineStrong)
             )
         }
@@ -1385,64 +1410,56 @@ private fun HudBar(
     val p = LocalPalette.current
     val now = rememberNow()
     Surface(
-        color = p.surface.copy(alpha = 0.96f),
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, p.line),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = if (LocalMd3Bold.current) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
+        tonalElevation = 2.dp,
         modifier = modifier
     ) {
         Row(
-            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            Modifier.padding(start = 12.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BrandMark(24)
-            Spacer(Modifier.width(8.dp))
-            Text("震枢", style = MaterialTheme.typography.titleMedium, color = p.text, letterSpacing = 2.sp)
+            Text(Fmt.time(now, Fmt.LOCAL), style = QType.monoLabel, color = p.text, fontSize = 12.sp)
             Spacer(Modifier.width(10.dp))
-            Box(Modifier.width(1.dp).height(18.dp).background(p.line))
-            Spacer(Modifier.width(10.dp))
-            Text(Fmt.time(now, Fmt.LOCAL), style = QType.numeric, color = p.text)
-            Spacer(Modifier.width(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 snapshot.statuses.forEach { st ->
-                    StatusDot(if (st.ok) p.accent else p.red, 6.dp)
-                    Spacer(Modifier.width(3.dp))
+                    StatusDot(if (st.ok) p.accent else p.red, 5.dp)
+                    Spacer(Modifier.width(2.dp))
                 }
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(4.dp))
             Text(
                 "${snapshot.liveSources}/${snapshot.totalSources}",
                 style = QType.monoLabel,
                 color = if (snapshot.liveSources == snapshot.totalSources) p.accent else p.red
             )
-            Box(Modifier.width(1.dp).height(18.dp).background(p.line).padding(start = 6.dp))
             Spacer(Modifier.width(10.dp))
             Text(
                 "${snapshot.quakes.size}",
-                style = QType.numeric,
+                style = QType.monoLabel,
                 color = if (snapshot.loading) p.accent else p.textDim
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(4.dp))
             ScaleBtn("A−") { onScale(uiScale - 0.05f) }
             Text(
-                "${(uiScale * 100).toInt()}%",
+                "${(uiScale * 100).toInt()}",
                 style = QType.monoLabel,
                 color = p.textDim,
-                modifier = Modifier.width(40.dp),
+                modifier = Modifier.width(24.dp),
                 textAlign = TextAlign.Center
             )
             ScaleBtn("A+") { onScale(uiScale + 0.05f) }
             if (fps != null) {
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(4.dp))
                 Text(
                     "${fps}fps",
                     style = QType.monoLabel,
                     color = if (fps < 45) p.amber else p.textDim,
-                    fontSize = 9.sp,
                     maxLines = 1,
                     softWrap = false
                 )
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(2.dp))
             Tip("立即刷新五个源", TipSide.Bottom) {
                 Box(
                     Modifier.size(32.dp).clip(MaterialTheme.shapes.small).clickable { onRefresh() },
@@ -1457,11 +1474,8 @@ private fun HudBar(
 private fun ScaleBtn(text: String, onClick: () -> Unit) {
     val p = LocalPalette.current
     Tip(if (text == "A+") "放大界面" else "缩小界面", TipSide.Bottom) {
-        Box(
-            Modifier.size(30.dp).clip(MaterialTheme.shapes.small).clickable { onClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Text(text, style = QType.monoLabel, color = p.textDim)
+        androidx.compose.material3.IconButton(onClick = onClick, modifier = Modifier.size(32.dp)) {
+            Text(text, style = MaterialTheme.typography.labelMedium, color = p.textDim)
         }
     }
 }
@@ -1475,15 +1489,14 @@ private fun FloatBtn(
 ) {
     val p = LocalPalette.current
     Tip(if (active && tip.isNotEmpty()) "$tip · 已开启" else tip, TipSide.Left) {
-        Box(
-            Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (active) p.accentSoft else p.surface)
-                .border(1.dp, if (active) p.accent.copy(alpha = 0.75f) else p.line, RoundedCornerShape(8.dp))
-                .clickable { onClick() },
-            contentAlignment = Alignment.Center
-        ) { QIcon(icon, if (active) p.accent else p.textDim, 15.dp) }
+        androidx.compose.material3.FilledTonalIconButton(
+            onClick = onClick,
+            modifier = Modifier.size(40.dp),
+            colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = if (active) p.chipBg else MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = if (active) p.onChip else p.textDim
+            )
+        ) { QIcon(icon, if (active) p.onChip else p.textDim, 20.dp) }
     }
 }
 
@@ -1500,9 +1513,9 @@ internal fun MapLegend(
     val p = LocalPalette.current
     val rows = listOf("M≥7" to 7.2, "M6" to 6.2, "M5" to 5.2, "M4" to 4.2, "M3" to 3.2, "< M3" to 1.5)
     Surface(
-        color = p.surface.copy(alpha = 0.92f),
-        shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, p.line),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = if (LocalMd3Bold.current) MaterialTheme.shapes.large else MaterialTheme.shapes.medium,
+        tonalElevation = 2.dp,
         modifier = modifier
     ) {
         Column(Modifier.width(168.dp).padding(horizontal = 9.dp, vertical = 8.dp)) {
@@ -1526,7 +1539,7 @@ internal fun MapLegend(
                 Spacer(Modifier.height(4.dp))
                 ShindoScaleBar(Modifier.width(150.dp))
                 Spacer(Modifier.height(8.dp))
-                Box(Modifier.width(150.dp).height(1.dp).background(p.line))
+                Box(Modifier.width(150.dp).height(1.dp).background(p.sunken))
                 Spacer(Modifier.height(7.dp))
                 Text("震级", style = QType.monoLabel, color = p.textDim)
                 Spacer(Modifier.height(4.dp))
@@ -1536,7 +1549,7 @@ internal fun MapLegend(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(vertical = 1.5.dp)
                 ) {
-                    Box(Modifier.size(6.dp).clip(RoundedCornerShape(3.dp)).background(magColor(m)))
+                    Box(Modifier.size(6.dp).clip(RoundedCornerShape(8.dp)).background(magColor(m)))
                     Spacer(Modifier.width(6.dp))
                     Text(label, style = QType.monoLabel, color = p.textDim)
                 }
@@ -1563,9 +1576,9 @@ private fun FilterBar(
 ) {
     val p = LocalPalette.current
     Surface(
-        color = p.surface.copy(alpha = 0.96f),
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, p.line)
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = 2.dp
     ) {
         Column(
             Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -1634,9 +1647,9 @@ internal fun EventReplayBar(
     val lead = (er.cursorMs - er.originMs) / 1000L
 
     Surface(
-        color = p.surface,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, p.amber.copy(alpha = 0.75f)),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = 3.dp,
         modifier = modifier
     ) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) {
@@ -1701,8 +1714,8 @@ internal fun ReplayBar(
     val span = replay.spanMs.toFloat().coerceAtLeast(1f)
     val progress = ((replay.cursorMs - replay.startMs).toFloat() / span).coerceIn(0f, 1f)
     Surface(
-        color = p.surface,
-        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.large,
         border = BorderStroke(1.dp, p.lineStrong),
         modifier = modifier
     ) {

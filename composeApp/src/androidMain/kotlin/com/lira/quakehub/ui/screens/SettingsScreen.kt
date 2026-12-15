@@ -153,7 +153,7 @@ fun SettingsScreen(
                             },
                             style = QType.monoLabel,
                             color = if (st?.ok == false) p.red.copy(alpha = 0.85f) else p.textDim,
-                            fontSize = 9.5.sp
+                            fontSize = 11.sp
                         )
                     }
                     Toggle(enabled, { checked ->
@@ -172,7 +172,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(6.dp))
             Text(
                 "CENC / JMA 经公开镜像聚合，USGS / EMSC / GFZ 为官方 FDSN 接口。",
-                style = MaterialTheme.typography.bodySmall, color = p.textDim, fontSize = 10.sp
+                style = MaterialTheme.typography.bodySmall, color = p.textDim, fontSize = 11.sp
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -180,7 +180,7 @@ fun SettingsScreen(
                     "不是官方台网发布，震级与位置可能偏离正式测定，只作对照参考。" +
                     if (settings.gqEndpoint.isBlank()) "当前未配置端点，可在开发者面板填写。"
                     else "端点：${settings.gqEndpoint}",
-                style = MaterialTheme.typography.bodySmall, color = p.amber.copy(alpha = 0.9f), fontSize = 10.sp
+                style = MaterialTheme.typography.bodySmall, color = p.amber.copy(alpha = 0.9f), fontSize = 11.sp
             )
         }
 
@@ -190,7 +190,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
                     Text("自动轮询", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("按设定周期拉取全部启用数据源", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("按设定周期拉取全部启用数据源", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.autoRefresh, onChange = { v ->
                     container.repository.settings.update { it.copy(autoRefresh = v) }
@@ -254,7 +254,7 @@ fun SettingsScreen(
                     if (snapshot.lastDurationMs > 0) "上次拉取 ${snapshot.lastDurationMs} ms" else "",
                     style = QType.monoLabel,
                     color = p.textDim,
-                    fontSize = 9.5.sp
+                    fontSize = 11.sp
                 )
             }
         }
@@ -271,7 +271,7 @@ fun SettingsScreen(
                         else "尚未设置位置",
                         style = QType.monoLabel,
                         color = if (settings.homeLat != null) p.accent else p.textDim,
-                        fontSize = 9.5.sp
+                        fontSize = 11.sp
                     )
                 }
                 Toggle(settings.useAutoLocation, onChange = { v ->
@@ -307,7 +307,7 @@ fun SettingsScreen(
                 }, color = p.accent)
                 Spacer(Modifier.width(8.dp))
                 if (locMsg != null) {
-                    Text(locMsg!!, style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text(locMsg!!, style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -352,7 +352,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("使用 UTC 显示", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("适用于对照国际台网公报", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("适用于对照国际台网公报", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.useUtc, onChange = { v ->
                     container.repository.settings.update { it.copy(useUtc = v) }
@@ -362,10 +362,23 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("到时示意波形", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("在事件详情中显示合成包络", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("在事件详情中显示合成包络", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.showSynthetic, onChange = { v ->
                     container.repository.settings.update { it.copy(showSynthetic = v) }
+                })
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("激进 MD3", style = MaterialTheme.typography.bodyMedium, color = p.text)
+                    Text(
+                        "药丸筛选片、28 dp 浮层圆角、更厚的容器色阶（MD3 Expressive 方向）",
+                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
+                    )
+                }
+                Toggle(settings.md3Bold, onChange = { v ->
+                    container.repository.settings.update { it.copy(md3Bold = v) }
                 })
             }
             Spacer(Modifier.height(12.dp))
@@ -386,7 +399,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             Text(
                 "全部是公开台网的标准色阶，不掺自选色；震度块始终用 JMA 九色。",
-                style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp
+                style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
             )
             Spacer(Modifier.height(5.dp))
             Row {
@@ -400,7 +413,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("随波面自动缩放", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("P/S 圆扩大时视野跟着拉远，衰减后推回震中", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("P/S 圆扩大时视野跟着拉远，衰减后推回震中", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.autoZoom, onChange = { v ->
                     container.repository.settings.update { it.copy(autoZoom = v) }
@@ -436,7 +449,7 @@ fun SettingsScreen(
                     Text("自动跟随最新事件", style = MaterialTheme.typography.bodyMedium, color = p.text)
                     Text(
                         "按「跳转阈值」触发，6 小时内的事件才跟随",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp
+                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
                     )
                 }
                 Toggle(settings.autoFollow, onChange = { v ->
@@ -453,7 +466,7 @@ fun SettingsScreen(
                     Text("新事件自动回放", style = MaterialTheme.typography.bodyMedium, color = p.text)
                     Text(
                         "时间倒回震前 30 秒并标黄，再按 2× 往前走展示 P/S 扩散；实时数据照常入库",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp, lineHeight = 13.sp
+                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp, lineHeight = 15.sp
                     )
                 }
                 Toggle(settings.autoEventReplay, onChange = { v ->
@@ -466,7 +479,7 @@ fun SettingsScreen(
                     Text("波面到达秒表", style = MaterialTheme.typography.bodyMedium, color = p.text)
                     Text(
                         "按震中距与深度推 P/S 走时，在右下角倒数到 S 波抵达；S 波过境 90 秒后自动收起",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp, lineHeight = 13.sp
+                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp, lineHeight = 15.sp
                     )
                 }
                 Toggle(settings.waveClock, onChange = { v ->
@@ -479,7 +492,7 @@ fun SettingsScreen(
                     Text("本地强震闪烁告警", style = MaterialTheme.typography.bodyMedium, color = p.text)
                     Text(
                         "M≥3 且震中 120 km 内、或此处推定震度 ≥3 时，顶部弹对应震级色的大卡并持续闪烁，可手动关闭",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp, lineHeight = 13.sp
+                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp, lineHeight = 15.sp
                     )
                 }
                 Toggle(settings.localAlarm, onChange = { v ->
@@ -490,7 +503,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("跳转阈值", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("达到该震级的新事件会把视野拉到震中", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("达到该震级的新事件会把视野拉到震中", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -504,7 +517,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(6.dp))
             Text(
                 "视野按震级换算：M7 以上拉到 1.9×，M4 以下停在 3.8×，保证整圈 P/S 波面都在画面内。",
-                style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp
+                style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
             )
         }
 
@@ -514,7 +527,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("接收预警信号", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("暴雨 / 台风 / 高温 / 大雾等四色预警", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("暴雨 / 台风 / 高温 / 大雾等四色预警", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.weatherAlerts, onChange = { v ->
                     container.repository.settings.update { it.copy(weatherAlerts = v) }
@@ -525,7 +538,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("只显示与我相关", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("按「我的位置」地名匹配标题；关闭后显示全国", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("按「我的位置」地名匹配标题；关闭后显示全国", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.weatherLocalOnly, onChange = { v ->
                     container.repository.settings.update { it.copy(weatherLocalOnly = v) }
@@ -535,7 +548,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("橙色以上响铃", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("新到橙/红预警时响两遍并朗读", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("新到橙/红预警时响两遍并朗读", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.weatherSound, onChange = { v ->
                     container.repository.settings.update { it.copy(weatherSound = v) }
@@ -545,14 +558,14 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("右侧浮窗提示", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("新预警在地图右上弹出卡片，到时自动收起", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("新预警在地图右上弹出卡片，到时自动收起", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.weatherFloat, onChange = { v ->
                     container.repository.settings.update { it.copy(weatherFloat = v) }
                 })
             }
             Spacer(Modifier.height(5.dp))
-            Text("浮窗停留", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+            Text("浮窗停留", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
             Spacer(Modifier.height(3.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(4, 6, 8, 12, 20, 30).forEach { sec ->
@@ -565,7 +578,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("新预警语音播报", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("仅橙 / 红触发；黄蓝只弹窗", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("仅橙 / 红触发；黄蓝只弹窗", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.weatherTtsNew, onChange = { v ->
                     container.repository.settings.update { it.copy(weatherTtsNew = v) }
@@ -575,7 +588,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("旧预警定期轮播", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("隔一段时间把已有预警显示一次，不朗读", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("隔一段时间把已有预警显示一次，不朗读", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.weatherCycle, onChange = { v ->
                     container.repository.settings.update { it.copy(weatherCycle = v) }
@@ -583,7 +596,7 @@ fun SettingsScreen(
             }
             if (settings.weatherCycle) {
                 Spacer(Modifier.height(5.dp))
-                Text("轮播间隔", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                Text("轮播间隔", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 Spacer(Modifier.height(3.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf(5, 10, 15, 30, 60).forEach { min ->
@@ -597,7 +610,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "双源合并：中央气象台（省市）与中国天气网（全国县级），按区域+灾种+级别去重。",
-                    style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp,
+                    style = QType.monoLabel, color = p.textDim, fontSize = 11.sp,
                     modifier = Modifier.weight(1f)
                 )
                 GhostButton("立即同步", QI.Refresh, {
@@ -612,7 +625,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("新事件提示音", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("EEW 上行四音，走闹钟流（比通知流响得多）", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("EEW 上行四音，走闹钟流（比通知流响得多）", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.alertSound, onChange = { v ->
                     container.repository.settings.update { it.copy(alertSound = v) }
@@ -622,7 +635,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("语音播报", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("系统 TTS 朗读地点 / 震级 / 深度 / 此处推定", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("系统 TTS 朗读地点 / 震级 / 深度 / 此处推定", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.alertSpeech, onChange = { v ->
                     container.repository.settings.update { it.copy(alertSpeech = v) }
@@ -632,7 +645,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("响铃次数", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("一遍约 1.9 秒；3 遍 ≈ 6 秒，桌面挂机不易漏", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("一遍约 1.9 秒；3 遍 ≈ 6 秒，桌面挂机不易漏", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Row {
                     listOf(1, 2, 3, 5).forEach { n ->
@@ -646,7 +659,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("音量增强", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("响铃时把闹钟音量顶到 85%，并抢音频焦点", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("响铃时把闹钟音量顶到 85%，并抢音频焦点", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.alertBoost, onChange = { v ->
                     container.repository.settings.update { it.copy(alertBoost = v) }
@@ -656,7 +669,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("震动", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("与响铃同节奏，手机放桌上也能察觉", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("与响铃同节奏，手机放桌上也能察觉", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 Toggle(settings.alertVibrate, onChange = { v ->
                     container.repository.settings.update { it.copy(alertVibrate = v) }
@@ -675,7 +688,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(6.dp))
             Text(
                 "低于阈值的震不会响铃、不会朗读，但仍会进列表和地图。",
-                style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp
+                style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
             )
         }
 
@@ -687,7 +700,7 @@ fun SettingsScreen(
                     Text("后台常驻", style = MaterialTheme.typography.bodyMedium, color = p.text)
                     Text(
                         "关掉界面或锁屏后仍按刷新间隔拉取；常驻通知显示最新一条，可一键停止",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp
+                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
                     )
                 }
                 Toggle(settings.backgroundWatch, onChange = { v ->
@@ -708,7 +721,7 @@ fun SettingsScreen(
                     Text("新事件推送", style = MaterialTheme.typography.bodyMedium, color = p.text)
                     Text(
                         "命中阈值时发系统通知（速报通道，独立响铃与震动，不受界面提示音影响）",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp
+                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
                     )
                 }
                 Toggle(settings.watchNotify, onChange = { v ->
@@ -734,7 +747,7 @@ fun SettingsScreen(
                     else "通知权限未授予，推送会被系统静默丢弃",
                     style = QType.monoLabel,
                     color = if (notifOk) p.textDim else p.amber,
-                    fontSize = 9.5.sp,
+                    fontSize = 11.sp,
                     modifier = Modifier.weight(1f)
                 )
                 if (!notifOk) {
@@ -760,7 +773,7 @@ fun SettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("$dbCount 条事件", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("跨源合并后的事件数，可用于离线历史与统计", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                    Text("跨源合并后的事件数，可用于离线历史与统计", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                 }
                 GhostButton(if (exporting) "导出中…" else "导出全部", QI.Export, {
                     if (!exporting) {
@@ -793,7 +806,7 @@ fun SettingsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("开发者选项", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                        Text("开启后可注入模拟地震、自检声音与朗读、查看运行期诊断", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                        Text("开启后可注入模拟地震、自检声音与朗读、查看运行期诊断", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
                     }
                     Toggle(settings.devMode, onChange = { v ->
                         container.repository.settings.update { it.copy(devMode = v) }
@@ -805,51 +818,40 @@ fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
 
         if (gqAsk) {
-            androidx.compose.ui.window.Dialog(onDismissRequest = { gqAsk = false }) {
-                Column(
-                    Modifier
-                        .width(420.dp)
-                        .background(p.surface, RoundedCornerShape(8.dp))
-                        .border(1.dp, p.line, RoundedCornerShape(8.dp))
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        "启用 GlobalQuake？",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = p.text
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "GlobalQuake 是社区项目，靠公开 SeedLink 台阵自动定位并估算震级，" +
-                            "不是任何官方台网的正式测定。它出结果比官方快，但虚报、震级偏差、" +
-                            "重复事件都出现过，只能当参考，不要用于避险决策。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = p.textDim,
-                        lineHeight = 17.sp
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        if (settings.gqEndpoint.isBlank())
-                            "另外：官方没有公开 HTTP 接口，需要先在「开发者」面板填一个端点，否则该源会显示未配置。"
-                        else "端点：${settings.gqEndpoint}",
-                        style = QType.monoLabel,
-                        color = p.amber,
-                        fontSize = 9.5.sp,
-                        lineHeight = 13.sp
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Spacer(Modifier.weight(1f))
-                        GhostButton("取消", null, { gqAsk = false })
-                        GhostButton("明白了，启用", QI.Check, {
-                            container.repository.settings.update {
-                                it.copy(enabledSources = it.enabledSources + FeedSource.GQ.id)
-                            }
-                            gqAsk = false
-                        }, color = p.amber)
+            // M3 dialog：容器 surface-container-high、28 dp 圆角、标题 headline-small、正文 body-medium
+            AlertDialog(
+                onDismissRequest = { gqAsk = false },
+                title = { Text("启用 GlobalQuake？") },
+                text = {
+                    Column {
+                        Text(
+                            "GlobalQuake 是社区项目，靠公开 SeedLink 台阵自动定位并估算震级，" +
+                                "不是任何官方台网的正式测定。它出结果比官方快，但虚报、震级偏差、" +
+                                "重复事件都出现过，只能当参考，不要用于避险决策。",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            if (settings.gqEndpoint.isBlank())
+                                "官方没有公开 HTTP 接口，需要先在「开发者」面板填一个端点，否则该源会显示未配置。"
+                            else "端点：${settings.gqEndpoint}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = p.amber
+                        )
                     }
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        container.repository.settings.update {
+                            it.copy(enabledSources = it.enabledSources + FeedSource.GQ.id)
+                        }
+                        gqAsk = false
+                    }) { Text("明白了，启用") }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { gqAsk = false }) { Text("取消") }
                 }
-            }
+            )
         }
 
         Panel(title = "关于", contentPadding = 12.dp) {
@@ -860,10 +862,10 @@ fun SettingsScreen(
                     "仅做观测聚合与统计推断，不提供地震预报，也不替代官方发布。",
                 style = MaterialTheme.typography.bodySmall,
                 color = p.textDim,
-                fontSize = 10.5.sp
+                fontSize = 11.sp
             )
             Spacer(Modifier.height(8.dp))
-            Text("构建：Kotlin 2.0.21 · CMP 1.7.3 · AGP 8.5.2", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+            Text("构建：Kotlin 2.0.21 · CMP 1.7.3 · AGP 8.5.2", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -896,28 +898,14 @@ private fun CoordField(
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val p = LocalPalette.current
-    Column(modifier) {
-        Text(label, style = QType.monoLabel, color = p.textDim, fontSize = 9.sp)
-        Spacer(Modifier.height(3.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(32.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(p.surfaceHigh)
-                .border(1.dp, p.line, RoundedCornerShape(4.dp))
-                .padding(horizontal = 8.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            BasicTextField(
-                value = value,
-                onValueChange = { onChange(it.filter { c -> c.isDigit() || c == '.' || c == '-' }) },
-                singleLine = true,
-                textStyle = QType.numeric.copy(color = p.text),
-                cursorBrush = SolidColor(p.accent),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-            )
-        }
-    }
+    androidx.compose.material3.OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(it.filter { c -> c.isDigit() || c == '.' || c == '-' }) },
+        modifier = modifier.fillMaxWidth(),
+        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium,
+        shape = MaterialTheme.shapes.extraSmall,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+    )
 }

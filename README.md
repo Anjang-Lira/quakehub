@@ -3,9 +3,61 @@
 Compose Multiplatform + **Material You（Material 3 动态取色）** 实现的桌面型 Android 地震监测台。**地图就是主界面**：底图铺满整块画布，其余内容全部收进一块可调宽度的悬浮侧栏；固定 PC 布局，不做手机抽屉分支。五源聚合、本地归档、回放、统计推测。
 
 - 包名：`com.lira.quakehub`
-- 版本：1.22.1（versionCode 29）· β 渠道 1.22.1-beta
+- 版本：1.24.0（versionCode 31）· β 渠道 1.24.0-beta
 - minSdk 26 / targetSdk 34
-- 产物：`QuakeHub-1.22.1-stable.apk` / `QuakeHub-1.22.1-beta.apk`（debug 签名，可直接安装，约 9.8 MB）
+- 产物：`QuakeHub-1.24.0-stable.apk` / `QuakeHub-1.24.0-beta.apk`（debug 签名，可直接安装，约 9.8 MB）
+
+## 1.24.1 — 修比例与浮层重叠 / 激进 MD3
+
+- **右侧信息列改为一条 Column**（图例 → 行动建议 → 气象预警，间距 8 dp，宽 260 dp、超出可滚动）。之前三块各自写死 top 78/236/386 dp，卡片一长就互相压，这是截图里「UI 重叠」的主因。
+- **底部对齐全部补上 rail 宽度**：筛选条、24 h 活动带、回放条、事件回放条的 start 从 `effW + 12` 改成 `railW + effW + 16`，筛选条不再被侧栏盖住；活动带与筛选条间距按 46+26 dp 的实际高度重排（筛选条 bottom 88 dp），秒表抬到 110 dp、水印 88 dp。
+- **HUD 收窄**：去掉品牌字与图标（品牌只留右下水印）、时间用 label 级字号、缩放按钮 32 dp，整条从 ~500 dp 压到 ~260 dp，不再压住图例。
+- **新增「激进 MD3」开关**（设置 → 显示）：药丸筛选片（38 dp 高、16 dp 内距）、HUD/图例/行动建议用 28/16 dp 浮层圆角，配合主题的 4/8/12/16/28 形状阶。
+
+## 1.24.0：正式版按 M3 规格重做组件
+
+上版只是「把线删了」，这版是把组件换成 Material 3 的真实规格，而不是我自己发明的小方块。
+
+| MD3 规格 | 落地 |
+|---|---|
+| Navigation rail 容器 80 dp、图标 24 dp、item 60 dp、指示器 56×32 药丸（secondary-container） | 左缘换成组件库的 `NavigationRail` + `NavigationRailItem`，不再是自己画的 38 dp 图标列 |
+| 侧栏是 side sheet：surface-container-low、16 dp 圆角、标题 title-medium、56 dp 头部 | `Surface(tonalElevation = 2.dp)` + `shapes.large`，头部用 `IconButton`（48 dp 触控） |
+| chip 高 32 dp、圆角 8 dp、label-large；选中 secondary-container，未选中 outline 描边 | `HChip` 全部按这套度量重画，时间/震级/图层都用它 |
+| 开关是 Switch：52×32 轨道、滑块 24/16 | 自定义方轨换成 `material3.Switch` |
+| 图标按钮 40 dp 容器、48 dp 触控，tonal 用 `FilledTonalIconButton` | 地图右下工具组、A+/A−、收起按钮全部换掉 |
+| 列表是两行 list item：≥72 dp、16 dp 内边距、body-large 主文案 + body-small 副文案 | 事件列表按这个重排，震级块 40 dp |
+| 对话框 surface-container-high、28 dp 圆角、headline-small 标题 | GlobalQuake 警示框换成 `AlertDialog` |
+| 输入框是 OutlinedTextField | 经纬度输入换成 M3 组件 |
+| 字阶最小档 label-small = 11 sp | 全项目把 8–10.5 sp 的正文抬到 11 sp，行高同步到 14–15 |
+| 层级用 surface 容器色阶 + tonal elevation，不用描边 | 面板 tonal 2、HUD/图例 tonal 2、回放条 tonal 3，阴影只留 2–3 dp |
+
+参考资料：Material 3 navigation rail（80 dp 容器、24 dp 图标、56×32 指示器、label-medium）、
+M3 elevation / surface roles、M3 type scale 与 shape scale。
+
+## 1.23.0：正式版去线框化
+
+前面十几轮都在往 UI 上加东西，问题是加的全是「线」：1 dp 描边、1 dp 分隔线、1 dp 竖隔条，
+整个界面像一张被格子框住的表格，层级全靠描出来，这是最典型的 AI 味。
+
+这版反过来做，把「层级」交给三种东西：**填充色阶、阴影、留白**。
+
+| 原来 | 现在 |
+|---|---|
+| 侧栏、图例、HUD、回放条全是 1 dp 描边 | 一律改成实心填充 + 阴影（侧栏 10 dp、HUD 与图例 8 dp、回放条 10 dp） |
+| 面板标题下面一条线分隔 | 标题带与正文之间换成 5 dp 沉底槽，读起来是结构缝不是描边 |
+| 面板与图标条之间一条竖线 | 去掉，靠 `surface` / `surfaceHigh` 两档填充自己分开 |
+| 「最新 / 历史」两个框各有 1 dp 边框 | 去框，只靠 `surfaceHigh` 填充成块，标题居中不变 |
+| 设置/推测/开发者页的卡片全是描边 | 统一走 `Panel`（阴影 + 填充），标题带用高一档填充 |
+| 分隔线颜色 = outline 75% | 全部换成 `sunken`（比背景更沉的一档），它是「凹槽」不是「线」 |
+| 开关、小按钮、搜索框全是描边方框 | 填充式，按下/选中用 `accentSoft` 填充表达 |
+| 密集小标签（速报/震度/溯源）带描边 | 填充 11%–20% 的同色底，仍然能一眼分级 |
+
+`Palette` 里新增两项：`sunken`（沉底槽）、`edge`（只在真正浮起来的卡片上留一档极弱描边）。
+`line` 的对比度从 outline 75% 压到 26%（暗色）/ 42%（浅色），标题旁那条水平线、图标按钮的方框、
+设置页里成排的细线全部消失。
+
+结果是：地图上浮着的四块东西（侧栏 / HUD / 图例 / 秒表）靠阴影立起来，侧栏内部靠一道 5 dp 的缝分段，
+列表靠行高和字重分级，界面不再像线框图。
 
 ## 1.22.1：β 找回正式版的功能
 

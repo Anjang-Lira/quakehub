@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -221,7 +222,7 @@ fun LiveScreen(
                 Text(
                     "${filtered.size} 条",
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                    fontSize = 8.5.sp,
+                    fontSize = 11.sp,
                     color = p.textDim,
                     maxLines = 1,
                     softWrap = false
@@ -299,12 +300,11 @@ private fun QuakeList(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(p.surfaceHigh)
-                .border(1.dp, p.line, RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
             BoxTitle("最新", "1 条")
-            HLine(color = p.line)
+            HLine()
             QuakeRow(newest, homeLat, homeLon, now, newest.uid == selectedUid, true, flat = true) {
                 onSelect(newest.uid)
             }
@@ -315,12 +315,11 @@ private fun QuakeList(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(p.surfaceHigh)
-                .border(1.dp, p.line, RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
             BoxTitle("历史", "${rest.size} 条")
-            HLine(color = p.line)
+            HLine()
             if (rest.isEmpty()) {
                 EmptyHint("24 小时内没有更早的事件")
             } else {
@@ -329,7 +328,7 @@ private fun QuakeList(
                         QuakeRow(q, homeLat, homeLon, now, q.uid == selectedUid, false, flat = true) {
                             onSelect(q.uid)
                         }
-                        HLine(color = p.line.copy(alpha = 0.55f))
+                        HLine()
                     }
                 }
             }
@@ -341,13 +340,10 @@ private fun QuakeList(
 @Composable
 private fun BoxTitle(title: String, count: String) {
     val p = LocalPalette.current
-    Box(Modifier.fillMaxWidth().height(26.dp)) {
+    Box(Modifier.fillMaxWidth().height(40.dp)) {
         Text(
             title,
-            fontSize = 10.5.sp,
-            lineHeight = 12.sp,
-            letterSpacing = 1.2.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelLarge,
             color = p.text,
             maxLines = 1,
             softWrap = false,
@@ -355,9 +351,7 @@ private fun BoxTitle(title: String, count: String) {
         )
         Text(
             count,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-            fontSize = 8.5.sp,
-            lineHeight = 10.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = p.textDim,
             maxLines = 1,
             softWrap = false,
@@ -383,137 +377,82 @@ private fun QuakeRow(
     val sh = quakeShindoColor(q)
     val shLabel = quakeShindoLabel(q)
     val onMag = if (mc.luminance() > 0.62f) Color(0xFF14100A) else Color.White
-    // 卡片式：每条事件一块，左边是「震级」大色块（SREV 把最大震度做成块，我们把震级做成块）
-    Box(
-        if (flat) Modifier.fillMaxWidth()
-        else Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 3.dp)
+
+    // M3 两行 list item：最小高度 72 dp、左右 16 dp、leading 40 dp、headline body-large、supporting body-small
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(
+                if (flat) Modifier.background(
+                    if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent
+                )
+                else Modifier
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.surfaceContainerHighest
+                        else MaterialTheme.colorScheme.surfaceContainer
+                    )
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
+            )
+            .heightIn(min = 72.dp)
+            .clickable { onClick() }
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        // leading：震级块（40 dp，M3 圆角 medium 的一半，够圆但不至于成胶囊）
+        Box(
             Modifier
-                .fillMaxWidth()
-                .then(
-                    if (flat) Modifier.background(if (selected) p.surfaceHigher else Color.Transparent)
-                    else Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (selected) p.surfaceHigher else p.surface)
-                        .border(
-                            1.dp,
-                            if (selected) p.accent.copy(alpha = 0.55f) else p.line,
-                            RoundedCornerShape(8.dp)
-                        )
-                )
-                .clickable { onClick() }
-                .padding(end = 7.dp, top = 5.dp, bottom = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(mc),
+            contentAlignment = Alignment.Center
         ) {
-            Row(Modifier.height(46.dp)) {
-                Box(
-                    Modifier
-                        .width(2.dp)
-                        .fillMaxHeight()
-                        .background(
-                            when {
-                                isLatest -> p.accent
-                                selected -> p.text.copy(alpha = 0.5f)
-                                else -> Color.Transparent
-                            }
-                        )
-                )
-                Column(
-                    Modifier
-                        .width(48.dp)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(mc),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        "震级",
-                        fontSize = 7.5.sp,
-                        lineHeight = 8.sp,
-                        letterSpacing = 0.4.sp,
-                        color = onMag.copy(alpha = 0.8f),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                    Text(
-                        Fmt.num(q.mag, 1),
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontSize = 19.sp,
-                        lineHeight = 20.sp,
-                        letterSpacing = (-0.5).sp,
-                        fontWeight = FontWeight.Bold,
-                        color = onMag,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        q.place,
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = p.text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (sh != null && shLabel != null) {
-                        Spacer(Modifier.width(4.dp))
-                        ShindoTag(shLabel, sh)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        if (q.status == "synthetic") "SYN" else (q.contributors.firstOrNull()?.source?.uppercase() ?: "---"),
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontSize = 7.5.sp,
-                        lineHeight = 9.sp,
-                        letterSpacing = 0.3.sp,
-                        color = if (q.status == "synthetic") p.amber else p.textDim.copy(alpha = 0.65f),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-                Spacer(Modifier.height(1.dp))
+            Text(
+                Fmt.num(q.mag, 1),
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = onMag,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    Fmt.time(q.timeMs),
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                    fontSize = 9.sp,
-                    lineHeight = 10.sp,
-                    color = p.textDim,
+                    q.place,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = p.text,
                     maxLines = 1,
-                    softWrap = false
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
-                Spacer(Modifier.height(3.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "深 ${Fmt.num(q.depthKm, 0)}km",
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontSize = 9.5.sp,
-                        lineHeight = 11.sp,
-                        color = p.text.copy(alpha = 0.9f),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Box(Modifier.width(3.dp).height(11.dp).background(depthBarColor2(q.depthKm)))
+                if (isLatest) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        dist?.let { if (it < 10) "${Fmt.num(it, 1)}km" else "${Fmt.num(it, 0)}km" } ?: "—",
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontSize = 9.5.sp,
-                        lineHeight = 11.sp,
-                        color = if ((dist ?: 9999.0) < 300.0) p.accent else p.textDim,
-                        maxLines = 1,
-                        softWrap = false
+                        "最新",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = p.accent
                     )
                 }
             }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                buildString {
+                    append(Fmt.time(q.timeMs))
+                    append(" · 深").append(Fmt.num(q.depthKm, 0)).append("km")
+                    dist?.let { append(" · ").append(if (it < 10) Fmt.num(it, 1) else Fmt.num(it, 0)).append("km") }
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = p.textDim,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+        if (sh != null && shLabel != null) {
+            Spacer(Modifier.width(8.dp))
+            ShindoTag(shLabel, sh)
         }
     }
 }
@@ -533,8 +472,8 @@ private fun IconAction(icon: QI, tip: String, color: Color, onClick: () -> Unit)
         Box(
             Modifier
                 .size(28.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .border(1.dp, LocalPalette.current.line, RoundedCornerShape(7.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .background(LocalPalette.current.surfaceHigh)
                 .clickable { onClick() },
             contentAlignment = Alignment.Center
         ) { QIcon(icon, color, 14.dp) }
@@ -554,7 +493,7 @@ private fun SortBtn(sort: SortMode, onCycle: () -> Unit) {
         Box(
             Modifier
                 .size(26.dp)
-                .clip(RoundedCornerShape(7.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .clickable { onCycle() },
             contentAlignment = Alignment.Center
         ) { QIcon(icon, p.textDim, 14.dp) }
@@ -571,7 +510,7 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
             Box(
                 Modifier
                     .size(26.dp)
-                    .clip(RoundedCornerShape(7.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { open = true },
                 contentAlignment = Alignment.Center
             ) { QIcon(QI.Search, p.textDim, 14.dp) }
@@ -581,9 +520,8 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
             Modifier
                 .widthIn(min = 120.dp, max = 190.dp)
                 .height(26.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .background(p.surfaceHigh)
-                .border(1.dp, p.accent.copy(alpha = 0.5f), RoundedCornerShape(7.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .background(p.surfaceHigher)
                 .padding(start = 6.dp, end = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -594,7 +532,7 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
                     Text(
                         "地区",
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         color = p.textDim.copy(alpha = 0.6f)
                     )
                 }
@@ -604,7 +542,7 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
                     singleLine = true,
                     textStyle = TextStyle(
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontSize = 10.5.sp,
+                        fontSize = 11.sp,
                         color = p.text
                     ),
                     cursorBrush = SolidColor(p.accent),
@@ -614,7 +552,7 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
             Box(
                 Modifier
                     .size(22.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { onChange(""); open = false },
                 contentAlignment = Alignment.Center
             ) { QIcon(QI.Close, p.textDim, 11.dp) }
@@ -626,10 +564,10 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
 private fun MetricInline(label: String, value: String, unit: String?) {
     val p = LocalPalette.current
     Column(horizontalAlignment = Alignment.End) {
-        Text(label, style = QType.label, fontSize = 8.sp, color = p.textDim, maxLines = 1)
+        Text(label, style = QType.label, fontSize = 11.sp, color = p.textDim, maxLines = 1)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, style = QType.numeric, color = p.text, fontSize = 13.sp)
-            if (unit != null) Text(unit, style = QType.monoLabel, fontSize = 8.5.sp, color = p.textDim)
+            if (unit != null) Text(unit, style = QType.monoLabel, fontSize = 11.sp, color = p.textDim)
         }
     }
 }
@@ -737,7 +675,7 @@ fun EventDetail(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(p.surfaceHigh)
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -766,7 +704,7 @@ fun EventDetail(
                     "PGA 由福岛·田中(1990)衰减式估算，震度按计测震度经验式换算，仅作量级参考。",
                     style = MaterialTheme.typography.bodySmall,
                     color = p.textDim,
-                    fontSize = 10.sp
+                    fontSize = 11.sp
                 )
             }
         }
@@ -780,7 +718,7 @@ fun EventDetail(
                     "横轴为时间轴，绿色 P 标记与橙色 S 标记按均匀速度模型落在相应位置。",
                     style = MaterialTheme.typography.bodySmall,
                     color = p.textDim,
-                    fontSize = 10.sp
+                    fontSize = 11.sp
                 )
             }
         }
@@ -821,7 +759,7 @@ fun EventDetail(
                     "各源最大震级差 ${Fmt.num(spread, 1)}，深度差 ${Fmt.num(q.contributors.maxOf { it.depthKm } - q.contributors.minOf { it.depthKm }, 0)} km",
                     style = MaterialTheme.typography.bodySmall,
                     color = p.textDim,
-                    fontSize = 10.sp
+                    fontSize = 11.sp
                 )
             }
         }
@@ -831,7 +769,7 @@ fun EventDetail(
             "数据来源：CENC / JMA / USGS / EMSC / GFZ。本页数值为观测与经验估算，不构成地震预报。",
             style = MaterialTheme.typography.bodySmall,
             color = p.textDim.copy(alpha = 0.75f),
-            fontSize = 10.sp
+            fontSize = 11.sp
         )
         Spacer(Modifier.height(12.dp))
     }
@@ -842,7 +780,7 @@ private fun StatMini(label: String, value: String, unit: String?, color: Color) 
     val p = LocalPalette.current
     Column(
         Modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(p.surfaceHigh)
             .padding(horizontal = 10.dp, vertical = 7.dp)
     ) {

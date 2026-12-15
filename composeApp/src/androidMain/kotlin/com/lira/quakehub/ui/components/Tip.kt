@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,15 +61,13 @@ fun Tip(
                 properties = PopupProperties(focusable = false)
             ) {
                 Surface(
-                    color = p.surfaceHigh,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = p.text,
-                    shape = RoundedCornerShape(4.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, p.lineStrong),
-                    shadowElevation = 3.dp
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
                         text,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         color = p.text,
                         maxLines = 1,
                         softWrap = false,

@@ -126,9 +126,9 @@ fun ShindoBlock(
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(color)
-            .border(1.dp, color.copy(alpha = 0.9f), RoundedCornerShape(4.dp)),
+            .border(1.dp, color.copy(alpha = 0.9f), RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -154,7 +154,7 @@ fun ShindoBlock(
 fun ShindoTag(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(color)
             .padding(horizontal = 5.dp, vertical = 1.dp)
     ) {
@@ -222,7 +222,7 @@ private fun WaveTag(tag: String, text: String, color: Color, done: Boolean) {
         Box(
             Modifier
                 .size(14.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(color.copy(alpha = if (done) 0.22f else 0.10f)),
             contentAlignment = Alignment.Center
         ) {

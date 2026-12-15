@@ -75,8 +75,7 @@ fun ActionCard(
 
     androidx.compose.material3.Surface(
         color = p.surface.copy(alpha = 0.93f),
-        shape = MaterialTheme.shapes.small,
-        border = androidx.compose.foundation.BorderStroke(1.dp, p.line),
+        shape = if (com.lira.quakehub.ui.LocalMd3Bold.current) MaterialTheme.shapes.large else MaterialTheme.shapes.small,
         modifier = modifier.width(196.dp)
     ) {
         Column(Modifier.padding(horizontal = 9.dp, vertical = 8.dp)) {
@@ -86,7 +85,7 @@ fun ActionCard(
                 Text(
                     if (place != null) "此处推定" else "未定位",
                     style = QType.monoLabel,
-                    fontSize = 8.5.sp,
+                    fontSize = 11.sp,
                     color = p.textDim.copy(alpha = 0.8f)
                 )
             }
@@ -96,7 +95,7 @@ fun ActionCard(
                 Box(
                     Modifier
                         .size(30.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(tone),
                     contentAlignment = Alignment.Center
                 ) {
@@ -121,7 +120,7 @@ fun ActionCard(
                     Text(
                         "震度 $label · 对应动作",
                         style = QType.monoLabel,
-                        fontSize = 8.5.sp,
+                        fontSize = 11.sp,
                         color = p.textDim
                     )
                 }
@@ -130,13 +129,13 @@ fun ActionCard(
             Text(
                 act.desc,
                 style = QType.monoLabel,
-                fontSize = 9.5.sp,
-                lineHeight = 13.sp,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
                 color = p.textDim
             )
             if (distKm != null || place != null) {
                 Spacer(Modifier.height(5.dp))
-                Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(p.sunken))
                 Spacer(Modifier.height(4.dp))
                 Text(
                     buildString {
@@ -147,7 +146,7 @@ fun ActionCard(
                         }
                     },
                     style = QType.monoLabel,
-                    fontSize = 8.5.sp,
+                    fontSize = 11.sp,
                     color = p.textDim.copy(alpha = 0.85f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -197,7 +196,7 @@ fun LocalAlarmCard(
                     Text(
                         "M",
                         style = QType.monoLabel,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         color = tone,
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
@@ -215,7 +214,7 @@ fun LocalAlarmCard(
                 Text(
                     "震度 ${Shindo.labelFor(siteShindo)}",
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = p.text.copy(alpha = 0.85f)
                 )
             }
@@ -248,8 +247,8 @@ fun LocalAlarmCard(
                 Text(
                     "${act.desc}　距 ${Fmt.num(distKm, 0)} km · 深 ${Fmt.num(q.depthKm, 0)} km",
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
-                    lineHeight = 12.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
                     color = p.textDim,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -258,7 +257,7 @@ fun LocalAlarmCard(
             Box(
                 Modifier
                     .size(26.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { onClose() },
                 contentAlignment = Alignment.Center
             ) { QIcon(QI.Close, p.textDim, 12.dp) }

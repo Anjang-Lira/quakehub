@@ -67,7 +67,7 @@ fun QuakeHubApp(container: AppContainer) {
             ?: MagScheme.JMA_MAG
     }
 
-    QuakeHubTheme(settings.themeMode) {
+    QuakeHubTheme(settings.themeMode, settings.md3Bold) {
         MapShell(container = container, snapshot = snapshot, settings = settings)
     }
 }

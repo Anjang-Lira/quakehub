@@ -118,7 +118,7 @@ fun DevPanel(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("开发者选项", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                Text("关闭后本面板隐藏，模拟事件仍留在内存里", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                Text("关闭后本面板隐藏，模拟事件仍留在内存里", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
             }
             Toggle(settings.devMode, onChange = { v ->
                 container.repository.settings.update { it.copy(devMode = v) }
@@ -219,7 +219,7 @@ fun DevPanel(
         }
         msg?.let {
             Spacer(Modifier.height(6.dp))
-            Text(it, style = QType.monoLabel, color = p.accent, fontSize = 9.5.sp)
+            Text(it, style = QType.monoLabel, color = p.accent, fontSize = 11.sp)
         }
     }
 
@@ -277,11 +277,11 @@ fun DevPanel(
         Text(
             "推送按当前设置走：浮窗 ${if (settings.weatherFloat) "开" else "关"} · " +
                 "停留 ${settings.weatherFloatSec}s · 朗读 ${if (settings.weatherTtsNew) "开" else "关"}",
-            style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp
+            style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
         )
         wMsg?.let {
             Spacer(Modifier.height(5.dp))
-            Text(it, style = QType.monoLabel, color = p.accent, fontSize = 9.5.sp)
+            Text(it, style = QType.monoLabel, color = p.accent, fontSize = 11.sp)
         }
     }
 
@@ -295,7 +295,7 @@ fun DevPanel(
             "兼容三种 JSON：数组 / {quakes:[…]} / GeoJSON features；" +
                 "字段接受 lat/lon(depth)、(magnitude|mag)、(time|timeMs|originTime)，" +
                 "时间支持秒、毫秒与 ISO。官方无公开接口，端点自备。",
-            style = QType.monoLabel, color = p.textDim, fontSize = 9.sp, lineHeight = 13.sp
+            style = QType.monoLabel, color = p.textDim, fontSize = 11.sp, lineHeight = 15.sp
         )
         Spacer(Modifier.height(6.dp))
         DevField("端点 URL", ep, { ep = it }, Modifier.fillMaxWidth())
@@ -330,7 +330,7 @@ fun DevPanel(
         }
         gqMsg?.let {
             Spacer(Modifier.height(5.dp))
-            Text(it, style = QType.monoLabel, color = p.accent, fontSize = 9.5.sp)
+            Text(it, style = QType.monoLabel, color = p.accent, fontSize = 11.sp)
         }
     }
 
@@ -351,7 +351,7 @@ fun DevPanel(
         Text(
             "播放警音按当前设置（${settings.alertRepeat} 遍 / 增强${if (settings.alertBoost) "开" else "关"}）；" +
                 "注入 ≥ M${Fmt.num(settings.alertMinMag.toDouble(), 1)} 的事件会同时触发横幅、跳转与朗读。",
-            style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp
+            style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
         )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -369,7 +369,7 @@ fun DevPanel(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("显示 FPS / 绘制耗时", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                Text("在右上 HUD 追加帧率读数", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                Text("在右上 HUD 追加帧率读数", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
             }
             Toggle(settings.devFps, onChange = { v ->
                 container.repository.settings.update { it.copy(devFps = v) }
@@ -379,7 +379,7 @@ fun DevPanel(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("显示相机叠加层", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                Text("右下角打印 zoom / 相机中心 / 面板宽度 / 事件数", style = QType.monoLabel, color = p.textDim, fontSize = 9.5.sp)
+                Text("右下角打印 zoom / 相机中心 / 面板宽度 / 事件数", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
             }
             Toggle(settings.devOverlay, onChange = { v ->
                 container.repository.settings.update { it.copy(devOverlay = v) }
@@ -417,15 +417,15 @@ private fun DevField(
 ) {
     val p = LocalPalette.current
     Column(modifier) {
-        Text(label, style = QType.monoLabel, color = p.textDim, fontSize = 9.sp)
+        Text(label, style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
         Spacer(Modifier.height(3.dp))
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(32.dp)
-                .clip(RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(p.surfaceHigh)
-                .border(1.dp, p.line, RoundedCornerShape(4.dp))
+                .border(1.dp, p.line, RoundedCornerShape(8.dp))
                 .padding(horizontal = 8.dp),
             contentAlignment = Alignment.CenterStart
         ) {

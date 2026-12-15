@@ -46,6 +46,14 @@ data class Palette(
     val green: Color,
     val chartGrid: Color,
     val isDark: Boolean,
+    /** 沉底槽：用「凹下去的填充」代替 1 dp 分隔线，层级靠色阶而不是描边 */
+    val sunken: Color = background,
+    /** 浮层边缘：只在真正的浮动卡片上用一档极弱的描边，其余一律靠阴影 */
+    val edge: Color = line,
+    /** M3 chip：选中态 = secondary-container，未选中 = 透明底 + outline 描边 */
+    val chipBg: Color = accentSoft,
+    val onChip: Color = text,
+    val outlineC: Color = lineStrong,
     val mapOcean: Color = background,
     val mapLand: Color = surfaceHigher,
     val mapCoast: Color = lineStrong,
@@ -149,8 +157,9 @@ private fun paletteOf(cs: ColorScheme, pureBlack: Boolean): Palette {
         surface = cont,
         surfaceHigh = contHigh,
         surfaceHigher = contHighest,
-        line = cs.outlineVariant.copy(alpha = 0.75f),
-        lineStrong = cs.outline,
+        // 线条退到「几乎看不见」，层级交给 surface / surfaceHigh / surfaceHigher 三档填充与留白
+        line = cs.outlineVariant.copy(alpha = if (light) 0.42f else 0.26f),
+        lineStrong = cs.outline.copy(alpha = if (light) 0.75f else 0.62f),
         text = cs.onSurface,
         textDim = cs.onSurfaceVariant,
         accent = cs.primary,
@@ -160,6 +169,11 @@ private fun paletteOf(cs: ColorScheme, pureBlack: Boolean): Palette {
         green = cs.secondary,
         chartGrid = cs.outlineVariant.copy(alpha = 0.45f),
         isDark = cs.surface.luminance() < 0.5f,
+        sunken = low,
+        chipBg = cs.secondaryContainer,
+        onChip = cs.onSecondaryContainer,
+        outlineC = cs.outline,
+        edge = cs.outlineVariant.copy(alpha = if (light) 0.26f else 0.16f),
         mapOcean = ocean,
         mapLand = land,
         mapCoast = if (light) cs.outline.copy(alpha = 0.9f) else cs.outline.copy(alpha = 0.8f),
@@ -171,6 +185,9 @@ private fun paletteOf(cs: ColorScheme, pureBlack: Boolean): Palette {
 private val FallbackPaletteDark = paletteOf(FallbackDark, false)
 
 val LocalPalette = staticCompositionLocalOf { FallbackPaletteDark }
+
+/** 激进 MD3：药丸 chip、更大圆角、更厚的容器色阶 */
+val LocalMd3Bold = staticCompositionLocalOf { false }
 
 object QType {
     val numeric = TextStyle(
@@ -187,7 +204,7 @@ object QType {
     )
     val numericSmall = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontSize = 11.5.sp,
+        fontSize = 12.sp,
         letterSpacing = 0.sp
     )
     val label = TextStyle(
@@ -197,34 +214,42 @@ object QType {
     )
     val monoLabel = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontSize = 10.5.sp,
+        fontSize = 11.sp,
         letterSpacing = 0.4.sp
     )
 }
 
-/** Material 3 标准字阶，body 略微上调以适配桌面阅读距离 */
+/**
+ * Material 3 标准字阶（2024 baseline type scale，单位 sp / 行高 sp）：
+ * display 57/64 · headline 32/40 · title-large 22/28 · title-medium 16/24 · title-small 14/20
+ * body-large 16/24 · body-medium 14/20 · body-small 12/16 · label-large 14/20 · label-medium 12/16 · label-small 11/16
+ * 不自己发明字号，全部照抄 token。
+ */
 private val AppTypography = Typography().let { base ->
     base.copy(
-        headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 24.sp),
-        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 19.sp),
-        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
-        titleSmall = base.titleSmall.copy(fontWeight = FontWeight.Medium, fontSize = 13.sp),
-        bodyLarge = base.bodyLarge.copy(fontSize = 15.sp),
-        bodyMedium = base.bodyMedium.copy(fontSize = 14.sp),
-        bodySmall = base.bodySmall.copy(fontSize = 12.5.sp),
-        labelLarge = base.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
-        labelMedium = base.labelMedium.copy(fontSize = 12.sp),
-        labelSmall = base.labelSmall.copy(fontSize = 11.sp)
+        displaySmall = base.displaySmall.copy(fontSize = 36.sp, lineHeight = 44.sp, letterSpacing = 0.sp),
+        headlineLarge = base.headlineLarge.copy(fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = 0.sp),
+        headlineMedium = base.headlineMedium.copy(fontSize = 28.sp, lineHeight = 36.sp),
+        headlineSmall = base.headlineSmall.copy(fontSize = 24.sp, lineHeight = 32.sp, letterSpacing = 0.sp),
+        titleLarge = base.titleLarge.copy(fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = 0.sp),
+        titleMedium = base.titleMedium.copy(fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.15.sp, fontWeight = FontWeight.Medium),
+        titleSmall = base.titleSmall.copy(fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.1.sp, fontWeight = FontWeight.Medium),
+        bodyLarge = base.bodyLarge.copy(fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.5.sp),
+        bodyMedium = base.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+        bodySmall = base.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+        labelLarge = base.labelLarge.copy(fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.1.sp, fontWeight = FontWeight.Medium),
+        labelMedium = base.labelMedium.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp, fontWeight = FontWeight.Medium),
+        labelSmall = base.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp, fontWeight = FontWeight.Medium)
     )
 }
 
-/** Material 3 标准形状：4 / 8 / 12 / 16 / 28 */
+/** Material 3 标准形状：extraSmall 4 / small 8 / medium 12 / large 16 / extraLarge 28 */
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(12.dp),
-    extraLarge = RoundedCornerShape(16.dp)
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 /** 动态取色：Android 12+ 用系统壁纸色，更低版本回落到 M3 种子色。 */
@@ -241,10 +266,10 @@ fun currentColorScheme(mode: String): ColorScheme {
 }
 
 @Composable
-fun QuakeHubTheme(mode: String = "dark", content: @Composable () -> Unit) {
+fun QuakeHubTheme(mode: String = "dark", bold: Boolean = false, content: @Composable () -> Unit) {
     val scheme = currentColorScheme(mode)
     val p = paletteOf(scheme, pureBlack = mode == "black")
-    CompositionLocalProvider(LocalPalette provides p) {
+    CompositionLocalProvider(LocalPalette provides p, LocalMd3Bold provides bold) {
         MaterialTheme(
             colorScheme = scheme,
             typography = AppTypography,

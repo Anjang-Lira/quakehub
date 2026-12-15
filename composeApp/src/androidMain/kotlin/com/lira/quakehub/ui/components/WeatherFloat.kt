@@ -57,7 +57,6 @@ fun WeatherFloatCard(
             .widthIn(min = 240.dp, max = 330.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(p.surface)
-            .border(1.dp, p.line, RoundedCornerShape(12.dp))
             .clickable { onDismiss() }
     ) {
         // 级别色竖条：一眼就能分辨红橙黄蓝
@@ -74,7 +73,7 @@ fun WeatherFloatCard(
                 Text(
                     "气象预警",
                     style = QType.monoLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = p.textDim,
                     maxLines = 1
                 )
@@ -85,7 +84,7 @@ fun WeatherFloatCard(
                     Text(
                         "朗读中",
                         style = QType.monoLabel,
-                        fontSize = 8.5.sp,
+                        fontSize = 11.sp,
                         color = c,
                         maxLines = 1
                     )
@@ -94,7 +93,7 @@ fun WeatherFloatCard(
                 Text(
                     Fmt.timeShort(alert.timeMs),
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = p.textDim,
                     maxLines = 1
                 )
@@ -160,14 +159,14 @@ fun WeatherFloatHost(
 private fun LevelTagBox(level: String, color: Color) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(2.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(color)
             .padding(horizontal = 4.dp, vertical = 1.dp)
     ) {
         Text(
             if (level.isEmpty()) "—" else "${level}色",
-            fontSize = 8.5.sp,
-            lineHeight = 10.sp,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             maxLines = 1,

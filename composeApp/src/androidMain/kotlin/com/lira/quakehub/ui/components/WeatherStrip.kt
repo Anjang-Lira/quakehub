@@ -91,7 +91,7 @@ fun WeatherStrip(
             Text(
                 if (localEmpty) "气象预警 · 本地暂无" else "气象预警",
                 style = QType.monoLabel,
-                fontSize = 9.5.sp,
+                fontSize = 11.sp,
                 color = p.textDim,
                 maxLines = 1,
                 softWrap = false
@@ -101,7 +101,7 @@ fun WeatherStrip(
             Spacer(Modifier.width(5.dp))
             Text(
                 top.kind,
-                fontSize = 10.5.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = weatherLevelColor(top.level),
                 maxLines = 1,
@@ -111,7 +111,7 @@ fun WeatherStrip(
                 Spacer(Modifier.width(5.dp))
                 Text(
                     top.region,
-                    fontSize = 9.5.sp,
+                    fontSize = 11.sp,
                     color = p.textDim,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -123,7 +123,7 @@ fun WeatherStrip(
             Text(
                 if (localOnly && !localEmpty) "${shown.size}/${alerts.size}" else "${alerts.size}",
                 style = QType.monoLabel,
-                fontSize = 9.sp,
+                fontSize = 11.sp,
                 color = p.textDim,
                 maxLines = 1,
                 softWrap = false
@@ -136,8 +136,8 @@ fun WeatherStrip(
         if (compact) {
             Text(
                 top.region,
-                fontSize = 9.5.sp,
-                lineHeight = 12.sp,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
                 color = p.textDim,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -148,7 +148,7 @@ fun WeatherStrip(
 
         AnimatedVisibility(visible = expanded) {
             Column(Modifier.fillMaxWidth()) {
-                Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(p.sunken))
                 shown.take(8).forEach { a ->
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -158,8 +158,8 @@ fun WeatherStrip(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             a.kind,
-                            fontSize = 10.sp,
-                            lineHeight = 12.sp,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp,
                             color = p.text,
                             maxLines = 1,
                             softWrap = false,
@@ -167,8 +167,8 @@ fun WeatherStrip(
                         )
                         Text(
                             a.region,
-                            fontSize = 9.5.sp,
-                            lineHeight = 12.sp,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp,
                             color = p.textDim,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -178,7 +178,7 @@ fun WeatherStrip(
                         Text(
                             Fmt.timeShort(a.timeMs),
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
+                            fontSize = 11.sp,
                             color = p.textDim,
                             maxLines = 1,
                             softWrap = false
@@ -188,7 +188,7 @@ fun WeatherStrip(
                 if (shown.size > 8) {
                     Text(
                         "共 ${shown.size} 条，仅显示前 8 条",
-                        fontSize = 9.sp,
+                        fontSize = 11.sp,
                         color = p.textDim,
                         modifier = Modifier.padding(start = 12.dp, bottom = 4.dp)
                     )
@@ -203,14 +203,14 @@ private fun LevelTag(level: String) {
     val c = weatherLevelColor(level)
     Box(
         Modifier
-            .clip(RoundedCornerShape(2.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(c)
             .padding(horizontal = 4.dp, vertical = 0.5.dp)
     ) {
         Text(
             if (level.isEmpty()) "—" else level,
-            fontSize = 8.5.sp,
-            lineHeight = 10.sp,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             maxLines = 1,
