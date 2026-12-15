@@ -603,6 +603,10 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
                 Text("载入底图…", color = p.textDim, style = MaterialTheme.typography.bodyMedium)
             }
             else -> WorldMap(
+                modifier = Modifier.fillMaxSize().clip(
+                    if (settings.md3Bold && settings.mapRound) RoundedCornerShape(20.dp)
+                    else RoundedCornerShape(0.dp)
+                ),
                 data = mapData!!,
                 quakes = displayEvents,
                 selectedUid = map.selectedUid,
@@ -767,7 +771,9 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
         Column(
             Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = effW + 6.dp),
+                // 必须让开 80 dp 的 rail，否则这一列浮动按钮会被侧栏整片盖住
+                // （自动跟随、缩放、回到我的位置、24 h 回放都在这儿）
+                .padding(start = railW + effW + 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             FloatBtn(QI.Plus, tip = "放大（滚轮同效）") {

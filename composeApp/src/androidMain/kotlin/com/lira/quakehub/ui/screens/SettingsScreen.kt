@@ -381,6 +381,21 @@ fun SettingsScreen(
                     container.repository.settings.update { it.copy(md3Bold = v) }
                 })
             }
+            if (settings.md3Bold) {
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("地图圆角", style = MaterialTheme.typography.bodyMedium, color = p.text)
+                        Text(
+                            "把底图四角切成 20 dp 圆角，和浮层形状对齐；关掉就是整块直角铺满",
+                            style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
+                        )
+                    }
+                    Toggle(settings.mapRound, onChange = { v ->
+                        container.repository.settings.update { it.copy(mapRound = v) }
+                    })
+                }
+            }
             Spacer(Modifier.height(12.dp))
             Text("界面缩放", style = QType.label, color = p.textDim)
             Spacer(Modifier.height(5.dp))

@@ -131,7 +131,9 @@ fun HChip(
         border = if (selected) null else BorderStroke(1.dp, p.outlineC.copy(alpha = 0.5f))
     ) {
         Box(
-            Modifier.height(if (bold) 38.dp else 32.dp).padding(horizontal = if (bold) 16.dp else 12.dp),
+            // 高度固定 32 dp：激进 UI 只把方角变药丸、内距稍加宽，绝不改尺寸，
+            // 否则工具条会比面板里的 chip 大一圈，看着就像排版错位
+            Modifier.height(32.dp).padding(horizontal = if (bold) 15.dp else 12.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
