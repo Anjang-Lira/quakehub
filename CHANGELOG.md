@@ -7,6 +7,12 @@
 
 ---
 
+## 1.24.6 — 启动动画 / 顶部细进度条
+
+- 启动动画（`launchAnim`，key `launch_anim`，默认开）：黑色舞台 + 逐笔描出的地震波形（包络 sin²(πt) × 三段正弦叠加，420 段折线，`PathMeasure` 取笔尖画发光点，accent→amber→accent 渐变描边），字标延后 260 ms 淡入，底部 180×2 dp 圆头细进度条同步填满，1.5 s 结束、淡出 340 ms。
+- 顶部细进度条（`topProgress`，key `top_progress`，默认开）：`TopProgressBar`，3 dp、不占布局、不拦触摸，`snapshot.loading` 时 28% 宽高光段 1150 ms 一轮滑动，空闲 420 ms 淡出。
+- 设置 → 显示新增两个开关。
+
 ## 1.24.5 — 设置行自适应 / 彩蛋系统
 
 - 新增 `SettingItem(title, desc, trailing)`：< 360 dp 的窄面板改为「标题 + 控件一行、描述整行」，22 处设置行改用；解决描述被挤成单列汉字的问题。
