@@ -74,6 +74,7 @@ import com.lira.quakehub.analysis.TravelTime
 import com.lira.quakehub.data.AppSettings
 import com.lira.quakehub.data.WeatherAlert
 import com.lira.quakehub.data.FeedSnapshot
+import com.lira.quakehub.BuildConfig
 import com.lira.quakehub.data.Quake
 import com.lira.quakehub.map.IntensityField
 import com.lira.quakehub.map.MapCamera
@@ -1141,12 +1142,18 @@ private fun PanelCard(
 ) {
     val p = LocalPalette.current
     val clock = rememberNow(1000)
+    // 彩蛋：连点侧栏标题 7 次进入，只在侧栏内渲染，返回按钮在彩蛋面板左上角
+    var eggTaps by remember { mutableStateOf(0) }
+    var egg by remember { mutableStateOf<Egg?>(null) }
     androidx.compose.material3.Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         tonalElevation = 2.dp
     ) {
+        if (egg != null) {
+            EggPanel(egg = egg!!, onBack = { egg = null })
+        } else
         Column(Modifier.fillMaxHeight()) {
             // M3 side sheet 头部：只放标题，收/展交给左缘 rail 顶部那一枚按钮，全局仅此一处
             Row(
@@ -1156,7 +1163,25 @@ private fun PanelCard(
                     .padding(start = 16.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(tab.label, style = MaterialTheme.typography.titleMedium, color = p.text)
+                Text(
+                    tab.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = p.text,
+                    modifier = Modifier.clickable {
+                        eggTaps += 1
+                        if (eggTaps >= EasterEggs.TAPS) {
+                            egg = EasterEggs.of(BuildConfig.VERSION_NAME)
+                            eggTaps = 0
+                        }
+                    }
+                )
+                if (eggTaps >= 4) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "再点 ${EasterEggs.TAPS - eggTaps} 次…",
+                        style = QType.monoLabel, color = p.textDim, fontSize = 10.sp
+                    )
+                }
             }
 
             // 常驻监测块：最新震情 + 波形 + P/S 状态（挂机时这三点一直可见）

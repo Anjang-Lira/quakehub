@@ -39,8 +39,8 @@ android {
         applicationId = "com.lira.quakehub"
         minSdk = 26
         targetSdk = 34
-        versionCode = 35
-        versionName = "1.24.4"
+        versionCode = 36
+        versionName = "1.24.5"
     }
 
     sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")

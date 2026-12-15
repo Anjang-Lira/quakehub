@@ -7,6 +7,11 @@ Compose Multiplatform + **Material You（Material 3 动态取色）** 实现的�
 - minSdk 26 / targetSdk 34
 - 产物：`QuakeHub-1.24.0-stable.apk` / `QuakeHub-1.24.0-beta.apk`（debug 签名，可直接安装，约 9.8 MB）
 
+## 1.24.5 — 设置行自适应 / 彩蛋系统
+
+- 新增 `SettingItem(title, desc, trailing)`：< 360 dp 的窄面板改为「标题 + 控件一行、描述整行」，22 处设置行改用；解决描述被挤成单列汉字的问题。
+- 彩蛋：`ui/EasterEgg.kt`。侧栏标题连点 7 次触发（第 4 下起有「再点 N 次」提示）；`EasterEggs.minors` 存 0.1 版小彩蛋，`EasterEggs.majors` 存 x.0 大彩蛋（ASCII 台标 + 呼吸动画）。只渲染在侧栏内，左上角固定返回按钮，版本号取 `BuildConfig.VERSION_NAME`。
+
 ## 1.24.4 — 浮动按钮归位 / 激进 UI 尺寸修正 / 地图圆角
 
 - 左侧竖排浮按钮（放大/缩小/定位/自动跟随/回放）的 `start` 从 `effW + 6` 改成 `railW + effW + 10`，此前整组被侧栏盖住，「自动跟随最新震中」因此像消失了。

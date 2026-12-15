@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -262,21 +263,10 @@ fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
 
         Panel(title = "位置", subtitle = "用于距离、波到时与震度估算") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("自动定位", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text(
-                        if (settings.homeLat != null)
-                            "${settings.homeLabel} · ${Geo.formatLat(settings.homeLat!!)} ${Geo.formatLon(settings.homeLon!!)}"
-                        else "尚未设置位置",
-                        style = QType.monoLabel,
-                        color = if (settings.homeLat != null) p.accent else p.textDim,
-                        fontSize = 11.sp
-                    )
-                }
-                Toggle(settings.useAutoLocation, onChange = { v ->
-                    container.repository.settings.update { it.copy(useAutoLocation = v) }
-                })
+            SettingItem("自动定位", "${settings.homeLabel} · ${Geo.formatLat(settings.homeLat!!)} ${Geo.formatLon(settings.homeLon!!)}") {
+    Toggle(settings.useAutoLocation, onChange = { v ->
+                        container.repository.settings.update { it.copy(useAutoLocation = v) }
+                    })
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -349,51 +339,29 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("使用 UTC 显示", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("适用于对照国际台网公报", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.useUtc, onChange = { v ->
-                    container.repository.settings.update { it.copy(useUtc = v) }
-                })
+            SettingItem("使用 UTC 显示", "适用于对照国际台网公报") {
+    Toggle(settings.useUtc, onChange = { v ->
+                        container.repository.settings.update { it.copy(useUtc = v) }
+                    })
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("到时示意波形", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("在事件详情中显示合成包络", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.showSynthetic, onChange = { v ->
-                    container.repository.settings.update { it.copy(showSynthetic = v) }
-                })
+            SettingItem("到时示意波形", "在事件详情中显示合成包络") {
+    Toggle(settings.showSynthetic, onChange = { v ->
+                        container.repository.settings.update { it.copy(showSynthetic = v) }
+                    })
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("激进 MD3", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text(
-                        "药丸筛选片、28 dp 浮层圆角、更厚的容器色阶（MD3 Expressive 方向）",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
-                    )
-                }
-                Toggle(settings.md3Bold, onChange = { v ->
-                    container.repository.settings.update { it.copy(md3Bold = v) }
-                })
+            SettingItem("激进 MD3", "药丸筛选片、28 dp 浮层圆角、更厚的容器色阶（MD3 Expressive 方向）") {
+    Toggle(settings.md3Bold, onChange = { v ->
+                        container.repository.settings.update { it.copy(md3Bold = v) }
+                    })
             }
             if (settings.md3Bold) {
                 Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("地图圆角", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                        Text(
-                            "把底图四角切成 20 dp 圆角，和浮层形状对齐；关掉就是整块直角铺满",
-                            style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
-                        )
-                    }
-                    Toggle(settings.mapRound, onChange = { v ->
-                        container.repository.settings.update { it.copy(mapRound = v) }
-                    })
+                SettingItem("地图圆角", "把底图四角切成 20 dp 圆角，和浮层形状对齐；关掉就是整块直角铺满") {
+    Toggle(settings.mapRound, onChange = { v ->
+                            container.repository.settings.update { it.copy(mapRound = v) }
+                        })
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -425,14 +393,10 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("随波面自动缩放", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("P/S 圆扩大时视野跟着拉远，衰减后推回震中", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.autoZoom, onChange = { v ->
-                    container.repository.settings.update { it.copy(autoZoom = v) }
-                })
+            SettingItem("随波面自动缩放", "P/S 圆扩大时视野跟着拉远，衰减后推回震中") {
+    Toggle(settings.autoZoom, onChange = { v ->
+                        container.repository.settings.update { it.copy(autoZoom = v) }
+                    })
             }
             Spacer(Modifier.height(12.dp))
             Text("地图图层默认值", style = QType.label, color = p.textDim)
@@ -459,17 +423,10 @@ fun SettingsScreen(
                 Spacer(Modifier.height(4.dp))
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("自动跟随最新事件", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text(
-                        "按「跳转阈值」触发，6 小时内的事件才跟随",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
-                    )
-                }
-                Toggle(settings.autoFollow, onChange = { v ->
-                    container.repository.settings.update { it.copy(autoFollow = v) }
-                })
+            SettingItem("自动跟随最新事件", "按「跳转阈值」触发，6 小时内的事件才跟随") {
+    Toggle(settings.autoFollow, onChange = { v ->
+                        container.repository.settings.update { it.copy(autoFollow = v) }
+                    })
             }
         }
 
@@ -539,45 +496,29 @@ fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
 
         Panel(title = "气象预警", subtitle = "中央气象台 + 中国天气网 · 60 秒一拉") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("接收预警信号", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("暴雨 / 台风 / 高温 / 大雾等四色预警", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.weatherAlerts, onChange = { v ->
-                    container.repository.settings.update { it.copy(weatherAlerts = v) }
-                    if (v) scope.launch { runCatching { container.repository.refreshWeather(force = true) } }
-                })
+            SettingItem("接收预警信号", "暴雨 / 台风 / 高温 / 大雾等四色预警") {
+    Toggle(settings.weatherAlerts, onChange = { v ->
+                        container.repository.settings.update { it.copy(weatherAlerts = v) }
+                        if (v) scope.launch { runCatching { container.repository.refreshWeather(force = true) } }
+                    })
             }
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("只显示与我相关", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("按「我的位置」地名匹配标题；关闭后显示全国", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.weatherLocalOnly, onChange = { v ->
-                    container.repository.settings.update { it.copy(weatherLocalOnly = v) }
-                })
+            SettingItem("只显示与我相关", "按「我的位置」地名匹配标题；关闭后显示全国") {
+    Toggle(settings.weatherLocalOnly, onChange = { v ->
+                        container.repository.settings.update { it.copy(weatherLocalOnly = v) }
+                    })
             }
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("橙色以上响铃", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("新到橙/红预警时响两遍并朗读", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.weatherSound, onChange = { v ->
-                    container.repository.settings.update { it.copy(weatherSound = v) }
-                })
+            SettingItem("橙色以上响铃", "新到橙/红预警时响两遍并朗读") {
+    Toggle(settings.weatherSound, onChange = { v ->
+                        container.repository.settings.update { it.copy(weatherSound = v) }
+                    })
             }
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("右侧浮窗提示", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("新预警在地图右上弹出卡片，到时自动收起", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.weatherFloat, onChange = { v ->
-                    container.repository.settings.update { it.copy(weatherFloat = v) }
-                })
+            SettingItem("右侧浮窗提示", "新预警在地图右上弹出卡片，到时自动收起") {
+    Toggle(settings.weatherFloat, onChange = { v ->
+                        container.repository.settings.update { it.copy(weatherFloat = v) }
+                    })
             }
             Spacer(Modifier.height(5.dp))
             Text("浮窗停留", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
@@ -590,24 +531,16 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("新预警语音播报", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("仅橙 / 红触发；黄蓝只弹窗", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.weatherTtsNew, onChange = { v ->
-                    container.repository.settings.update { it.copy(weatherTtsNew = v) }
-                })
+            SettingItem("新预警语音播报", "仅橙 / 红触发；黄蓝只弹窗") {
+    Toggle(settings.weatherTtsNew, onChange = { v ->
+                        container.repository.settings.update { it.copy(weatherTtsNew = v) }
+                    })
             }
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("旧预警定期轮播", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("隔一段时间把已有预警显示一次，不朗读", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.weatherCycle, onChange = { v ->
-                    container.repository.settings.update { it.copy(weatherCycle = v) }
-                })
+            SettingItem("旧预警定期轮播", "隔一段时间把已有预警显示一次，不朗读") {
+    Toggle(settings.weatherCycle, onChange = { v ->
+                        container.repository.settings.update { it.copy(weatherCycle = v) }
+                    })
             }
             if (settings.weatherCycle) {
                 Spacer(Modifier.height(5.dp))
@@ -637,58 +570,38 @@ fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
 
         Panel(title = "提醒", subtitle = "提示音 / 语音播报 / 触发阈值") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("新事件提示音", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("EEW 上行四音，走闹钟流（比通知流响得多）", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.alertSound, onChange = { v ->
-                    container.repository.settings.update { it.copy(alertSound = v) }
-                })
+            SettingItem("新事件提示音", "EEW 上行四音，走闹钟流（比通知流响得多）") {
+    Toggle(settings.alertSound, onChange = { v ->
+                        container.repository.settings.update { it.copy(alertSound = v) }
+                    })
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("语音播报", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("系统 TTS 朗读地点 / 震级 / 深度 / 此处推定", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.alertSpeech, onChange = { v ->
-                    container.repository.settings.update { it.copy(alertSpeech = v) }
-                })
+            SettingItem("语音播报", "系统 TTS 朗读地点 / 震级 / 深度 / 此处推定") {
+    Toggle(settings.alertSpeech, onChange = { v ->
+                        container.repository.settings.update { it.copy(alertSpeech = v) }
+                    })
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("响铃次数", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("一遍约 1.9 秒；3 遍 ≈ 6 秒，桌面挂机不易漏", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Row {
-                    listOf(1, 2, 3, 5).forEach { n ->
-                        HChip("${n}×", settings.alertRepeat == n, {
-                            container.repository.settings.update { it.copy(alertRepeat = n) }
-                        }, Modifier.padding(start = 4.dp))
+            SettingItem("响铃次数", "一遍约 1.9 秒；3 遍 ≈ 6 秒，桌面挂机不易漏") {
+    Row {
+                        listOf(1, 2, 3, 5).forEach { n ->
+                            HChip("${n}×", settings.alertRepeat == n, {
+                                container.repository.settings.update { it.copy(alertRepeat = n) }
+                            }, Modifier.padding(start = 4.dp))
+                        }
                     }
-                }
             }
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("音量增强", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("响铃时把闹钟音量顶到 85%，并抢音频焦点", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.alertBoost, onChange = { v ->
-                    container.repository.settings.update { it.copy(alertBoost = v) }
-                })
+            SettingItem("音量增强", "响铃时把闹钟音量顶到 85%，并抢音频焦点") {
+    Toggle(settings.alertBoost, onChange = { v ->
+                        container.repository.settings.update { it.copy(alertBoost = v) }
+                    })
             }
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("震动", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("与响铃同节奏，手机放桌上也能察觉", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                Toggle(settings.alertVibrate, onChange = { v ->
-                    container.repository.settings.update { it.copy(alertVibrate = v) }
-                })
+            SettingItem("震动", "与响铃同节奏，手机放桌上也能察觉") {
+    Toggle(settings.alertVibrate, onChange = { v ->
+                        container.repository.settings.update { it.copy(alertVibrate = v) }
+                    })
             }
             Spacer(Modifier.height(10.dp))
             Text("触发阈值", style = QType.label, color = p.textDim)
@@ -710,38 +623,24 @@ fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
 
         Panel(title = "后台挂机", subtitle = "前台服务 + 系统通知") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("后台常驻", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text(
-                        "关掉界面或锁屏后仍按刷新间隔拉取；常驻通知显示最新一条，可一键停止",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
-                    )
-                }
-                Toggle(settings.backgroundWatch, onChange = { v ->
-                    container.repository.settings.update { it.copy(backgroundWatch = v) }
-                    if (v) {
-                        if (!Notify.canPost(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+            SettingItem("后台常驻", "关掉界面或锁屏后仍按刷新间隔拉取；常驻通知显示最新一条，可一键停止") {
+    Toggle(settings.backgroundWatch, onChange = { v ->
+                        container.repository.settings.update { it.copy(backgroundWatch = v) }
+                        if (v) {
+                            if (!Notify.canPost(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                            QuakeWatchService.start(context)
+                        } else {
+                            QuakeWatchService.stop(context)
                         }
-                        QuakeWatchService.start(context)
-                    } else {
-                        QuakeWatchService.stop(context)
-                    }
-                })
+                    })
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("新事件推送", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text(
-                        "命中阈值时发系统通知（速报通道，独立响铃与震动，不受界面提示音影响）",
-                        style = QType.monoLabel, color = p.textDim, fontSize = 11.sp
-                    )
-                }
-                Toggle(settings.watchNotify, onChange = { v ->
-                    container.repository.settings.update { it.copy(watchNotify = v) }
-                })
+            SettingItem("新事件推送", "命中阈值时发系统通知（速报通道，独立响铃与震动，不受界面提示音影响）") {
+    Toggle(settings.watchNotify, onChange = { v ->
+                        container.repository.settings.update { it.copy(watchNotify = v) }
+                    })
             }
             Spacer(Modifier.height(8.dp))
             Text("推送阈值", style = QType.label, color = p.textDim)
@@ -785,24 +684,20 @@ fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
 
         Panel(title = "本地数据", subtitle = "SQLite 归档") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("$dbCount 条事件", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                    Text("跨源合并后的事件数，可用于离线历史与统计", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                }
-                GhostButton(if (exporting) "导出中…" else "导出全部", QI.Export, {
-                    if (!exporting) {
-                        exporting = true
-                        scope.launch {
-                            val all = container.repository.history(0, System.currentTimeMillis(), 0.0, 20000)
-                            container.repository.exportCsv(all)
-                            exporting = false
-                            locMsg = "已导出到 应用目录/exports"
+            SettingItem("$dbCount 条事件", "跨源合并后的事件数，可用于离线历史与统计") {
+    GhostButton(if (exporting) "导出中…" else "导出全部", QI.Export, {
+                        if (!exporting) {
+                            exporting = true
+                            scope.launch {
+                                val all = container.repository.history(0, System.currentTimeMillis(), 0.0, 20000)
+                                container.repository.exportCsv(all)
+                                exporting = false
+                                locMsg = "已导出到 应用目录/exports"
+                            }
                         }
-                    }
-                })
-                Spacer(Modifier.width(8.dp))
-                GhostButton("清空", QI.Trash, { confirmClear = true }, color = p.red)
+                    })
+                    Spacer(Modifier.width(8.dp))
+                    GhostButton("清空", QI.Trash, { confirmClear = true }, color = p.red)
             }
         }
 
@@ -818,14 +713,10 @@ fun SettingsScreen(
             )
         } else {
             Panel(title = "开发者", subtitle = "测试工具与场景模拟") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("开发者选项", style = MaterialTheme.typography.bodyMedium, color = p.text)
-                        Text("开启后可注入模拟地震、自检声音与朗读、查看运行期诊断", style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
-                    }
-                    Toggle(settings.devMode, onChange = { v ->
-                        container.repository.settings.update { it.copy(devMode = v) }
-                    })
+                SettingItem("开发者选项", "开启后可注入模拟地震、自检声音与朗读、查看运行期诊断") {
+    Toggle(settings.devMode, onChange = { v ->
+                            container.repository.settings.update { it.copy(devMode = v) }
+                        })
                 }
             }
         }
@@ -923,4 +814,43 @@ private fun CoordField(
         shape = MaterialTheme.shapes.extraSmall,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
     )
+}
+
+/**
+ * 设置项：宽版面「左文右控件」，窄版面「标题 + 控件一行、描述独占整行」。
+ * 之前所有行都用一个 weight(1f) 的文字列去和 4 枚 chip 抢宽度，
+ * 320 dp 面板上描述会被挤成每行一两个字（截图里的「响 / 铃 / 次 / 数」）。
+ */
+@Composable
+private fun SettingItem(
+    title: String,
+    desc: String?,
+    trailing: @Composable () -> Unit
+) {
+    val p = LocalPalette.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < 360.dp) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = MaterialTheme.typography.bodyMedium, color = p.text)
+                    Spacer(Modifier.weight(1f))
+                    trailing()
+                }
+                if (desc != null) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(desc, style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
+                }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.bodyMedium, color = p.text)
+                    if (desc != null) {
+                        Text(desc, style = QType.monoLabel, color = p.textDim, fontSize = 11.sp)
+                    }
+                }
+                trailing()
+            }
+        }
+    }
 }
