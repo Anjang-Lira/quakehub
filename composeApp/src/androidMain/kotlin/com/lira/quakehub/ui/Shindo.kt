@@ -194,7 +194,7 @@ fun ShindoScaleBar(modifier: Modifier = Modifier, height: Dp = 12.dp) {
             }
         }
         Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("推计震度", fontSize = 9.sp, color = p.textDim)
+            Text("陆地受灾着色", fontSize = 9.sp, color = p.textDim)
             Text("JMA 色阶", fontSize = 9.sp, color = p.textDim.copy(alpha = 0.7f))
         }
     }

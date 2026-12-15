@@ -7,6 +7,14 @@ Compose Multiplatform + **Material You（Material 3 动态取色）** 实现的�
 - minSdk 26 / targetSdk 34
 - 产物：`QuakeHub-1.24.0-stable.apk` / `QuakeHub-1.24.0-beta.apk`（debug 签名，可直接安装，约 9.8 MB）
 
+## 1.24.2 — 圆角统一 / 阴影清零 / 单一收展按钮
+
+- **圆角三档化**：面板与浮层 16 dp（`shapes.large`）、卡内块 12 dp、标签/按钮 8 dp（`shapes.small`），药丸筛选片 50%。全项目此前的 2/3/4/6/7/10 dp 已全部替换。
+- **阴影清零**：`shadowElevation` 与 `.shadow()` 从 17 处浮层中全部移除（主面板、HUD、图例、行动建议、气象浮窗、回放条、悬停提示），层级只靠 surface 色阶 + tonal 着色。
+- **侧栏收/展只剩一枚按钮**：rail 顶部 `FilledTonalIconButton`（48 dp，secondary-container 药丸底，chevron 翻转）。面板头部第二个收起按钮删除，头部只留标题。
+- **rail 目的地点击即展开**：切页同时强制 `panelOpen = true`。
+- **收起态 = 左上角「最新地震」卡片**：48×44 震级色块 + 地名 + 时间/深度，整卡可点展开；书签竖条废弃。
+
 ## 1.24.1 — 修比例与浮层重叠 / 激进 MD3
 
 - **右侧信息列改为一条 Column**（图例 → 行动建议 → 气象预警，间距 8 dp，宽 260 dp、超出可滚动）。之前三块各自写死 top 78/236/386 dp，卡片一长就互相压，这是截图里「UI 重叠」的主因。

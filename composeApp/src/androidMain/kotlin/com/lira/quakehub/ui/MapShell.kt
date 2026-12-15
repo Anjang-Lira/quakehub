@@ -522,9 +522,10 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
         if (!map.autoFollow) return@LaunchedEffect
         if (q.uid == followedUid) return@LaunchedEffect
         followedUid = q.uid
-        // 只对「近期且够大」的事件自动移镜，避免被 M1 小震反复拽走
+        // 自动跳转门槛：只要不是 M1 噪声就推镜头，24 h 内的旧事件也允许（补拉时的回填）
         val ageMin = (System.currentTimeMillis() - q.timeMs) / 60_000.0
-        if (q.mag < settings.jumpMinMag || ageMin > 360.0) return@LaunchedEffect
+        val minMag = minOf(settings.jumpMinMag, 3.0f).coerceAtLeast(2.0f)
+        if (q.mag < minMag || ageMin > 1440.0) return@LaunchedEffect
         // 震级越大，视野拉得越远：大震要把整圈波面装进画面
         val target = when {
             q.mag >= 7.0 -> 1.9f
@@ -573,7 +574,11 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
     val intensityCells = remember(focusQuake?.uid, focusQuake?.mag, focusQuake?.depthKm, map.showIntensity) {
         val q = focusQuake
         if (q == null || !map.showIntensity || q.mag < 3.0) emptyList()
-        else IntensityField.build(q).sortedBy { it.shindo }
+        else IntensityField.build(
+            q,
+            maxKm = if (q.mag >= 6.5) 1800.0 else 1200.0,
+            cellDeg = if (q.mag >= 6.5) 0.5 else 0.4
+        ).sortedBy { it.shindo }
     }
 
     BoxWithConstraints(
@@ -626,9 +631,10 @@ private fun MapScaffold(container: AppContainer, snapshot: FeedSnapshot, setting
                     map.selectedUid = q?.uid
                     if (q != null) tab = Tab.Live
                 },
+                // 手动拖动只关掉「波面自动缩放」（它会每 400 ms 把镜头拽回去），
+                // 自动跳转必须留着：新事件一到就要把镜头推过去，这是监视软件的命门
                 onUserPan = {
-                    if (map.autoFollow || map.autoZoom) {
-                        map.autoFollow = false
+                    if (map.autoZoom) {
                         map.autoZoom = false
                         persistLayers()
                     }

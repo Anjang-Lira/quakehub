@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
@@ -256,17 +257,22 @@ fun WorldMap(
                     scale(s, s, pivot = Offset.Zero)
                 }) {
                     drawPath(data.landPath, p.mapLand)
-                    // 推计震度分布：低震度先画，高震度压在上面
-                    intensityCells.forEach { c ->
-                        val (wx, wy) = WorldMapLoader.project(c.lat, c.lon)
-                        val dLon = cellDeg / cos(Math.toRadians(c.lat)).coerceAtLeast(0.18)
-                        val cw = (dLon / 360.0 * WorldMapLoader.WORLD_W).toFloat()
-                        val chh = (cellDeg / 180.0 * WorldMapLoader.WORLD_H).toFloat()
-                        drawRect(
-                            Shindo.colorFor(c.shindo).copy(alpha = 0.38f),
-                            topLeft = Offset(wx - cw / 2f, wy - chh / 2f),
-                            size = Size(cw * 1.05f, chh * 1.05f)
-                        )
+                    // 受灾地区矢量着色：只在陆地上铺色（clipPath 到陆地轮廓），
+                    // 分级取 JMA 震度色阶的实色，低震度先画、高震度压在上面，形成等震线色块
+                    if (intensityCells.isNotEmpty()) {
+                        clipPath(data.landPath) {
+                            intensityCells.forEach { c ->
+                                val (wx, wy) = WorldMapLoader.project(c.lat, c.lon)
+                                val dLon = cellDeg / cos(Math.toRadians(c.lat)).coerceAtLeast(0.18)
+                                val cw = (dLon / 360.0 * WorldMapLoader.WORLD_W).toFloat()
+                                val chh = (cellDeg / 180.0 * WorldMapLoader.WORLD_H).toFloat()
+                                drawRect(
+                                    Shindo.colorFor(c.shindo).copy(alpha = if (c.shindo < 2.5) 0.42f else 0.68f),
+                                    topLeft = Offset(wx - cw / 2f, wy - chh / 2f),
+                                    size = Size(cw * 1.06f, chh * 1.06f)
+                                )
+                            }
+                        }
                     }
                     drawPath(data.coastPath, p.mapCoast, style = Stroke(1.1f / s, cap = StrokeCap.Round))
                     if (showBorders) {
