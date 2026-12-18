@@ -7,6 +7,13 @@
 
 ---
 
+## 1.24.11 — 目标 SDK 35 / caption 边衬改从 decorView 读取
+
+- `compileSdk` / `targetSdk` 由 34 升到 35：Android 15 大屏多窗口下，标 34 的应用进兼容模式，caption 标题栏边衬与可自定义标题栏行为和新 SDK 目标应用不一致；对齐 Chrome 所跟的新 SDK 行为。
+- caption 边衬监听从 ComposeView 改挂到 `activity.window.decorView`，并在组合首帧补读一次 `rootWindowInsets`；标题栏可见性只以真实 caption 边衬高度 > 0 为准，不再用一次性捕获的 `isInMultiWindowMode` 做硬门槛，进入 / 退出多窗口可随配置变化刷新。
+- Manifest 显式声明 `resizeableActivity="true"`。
+- 口径修正：这套可自定义标题栏能力自 Android 15 / API 35 引入，不是 Android 16。
+
 ## 1.24.10 — β 标题栏标签可点 / caption 前景跟随深浅色
 
 - 标题栏标签逐枚登记窗口坐标矩形，通过 `setSystemGestureExclusionRects()` 排除出系统拖窗手势；此前标题区域默认由系统接管手势，标签点击会被吞掉，现在可正常切换页签。
