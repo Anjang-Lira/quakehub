@@ -1,12 +1,12 @@
 # 震枢 QuakeHub
 
-一个把**世界地图当主界面**的 Android 地震监测台：底图铺满整块画布，其余内容收进左侧一块可调宽的悬浮侧栏，导航是 80 dp 的 Material 3 `NavigationRail`（只放图标）。固定 PC / 桌面横向布局，不做手机抽屉分支。
+一个把**世界地图当主界面**的 Android 地震监测台：底图铺满整块画布，其余内容收进左侧一块可调宽的悬浮侧栏。固定 PC / 桌面横向布局，不做手机抽屉分支。
 
-Compose Multiplatform + Material 3（Material You 动态取色）· Kotlin 2.0 · minSdk 26 / targetSdk 34。
+Compose Multiplatform + Material 3（Material You 动态取色）· Kotlin 2.0 · minSdk 26 / targetSdk 35 / compileSdk 35。
 
-![震枢桌面布局](docs/screenshot.png)
+![震枢桌面窗口化布局](docs/screenshot.png)
 
-> 截图：2560×1440 桌面窗口，实时页。地图上铺的是「陆地受灾着色」——按震度色阶推算出的受灾地区分布，不是台站实测。
+> 截图：2560×1440，Android 15 大屏自由形态窗口。标题栏由应用自绘——左侧品牌徽标 + 字标，中间居中的导航标签药丸，右侧留给系统最小化 / 最大化 / 关闭控件；地图上铺的是「陆地受灾着色」，按震度色阶推算，不是台站实测。
 
 ## 它做什么
 
@@ -17,6 +17,17 @@ Compose Multiplatform + Material 3（Material You 动态取色）· Kotlin 2.0 �
 
 所有震度、走时、概率都是**模型推算**，界面上一律标注「推定 / 非实测台站」，不做地震预报。
 
+## 桌面窗口化标题栏（Android 15 / API 35）
+
+在大屏平板 / 折叠屏的自由形态（freeform / desktop windowing）窗口下，应用把导航标签画进系统 caption 标题栏，形态对齐 Chrome 标签条：
+
+- 先用 `APPEARANCE_TRANSPARENT_CAPTION_BAR_BACKGROUND` 把系统 caption 背景置透明，标题栏高度跟随 `WindowInsets.Type.captionBar()` 真实边衬；
+- 品牌区靠左，导航药丸在剩余空间内水平居中；标签逐枚登记窗口坐标矩形，通过 `setSystemGestureExclusionRects()` 排除出系统拖窗手势，保证点击不被吞；
+- caption 可见时左侧 M3 `NavigationRail` 自动隐藏，不再两条导航并存；浮层、侧栏、收起态卡片按标题栏高度让出空间；
+- caption 前景色跟随主题翻转：浅色背景用深色控件，深色背景清除该标志。
+
+手机 / 普通窗口下仍走左侧 rail 布局，标题栏不渲染。
+
 ## 功能
 
 | 模块 | 内容 |
@@ -25,12 +36,12 @@ Compose Multiplatform + Material 3（Material You 动态取色）· Kotlin 2.0 �
 | 主地图 | 离线矢量底图（无瓦片、无 WebView、无 API key）、震中按震级着色、1–16× 缩放、点选详情、时间窗 1 h–7 d |
 | 陆地受灾着色 | 震度场 `clipPath` 到陆地、JMA 官方色阶分档实色，M6.5 以下 1200 km / 以上 1800 km |
 | 事件回放 | 震前 30 s 起、1/2/4/8× 播放；24 h 归档回放带扫掠轨迹与游标 |
-| 自动跳转 | M2.0 以上新事件自动把镜头推到震中，24 h 内补拉事件同样触发；手动平移不打断 |
+| 自动跟随 | M2.0 以上新事件自动把镜头推到震中，24 h 内补拉事件同样触发；手动平移只关自动缩放，不打断跟随 |
 | 震度行动卡 | 按推定震度给出「继续观察 / 确认安全 / 立即避险」等对应动作；本地 M≥3 时全屏闪烁告警 |
 | 气象预警 | 中国气象局预警（双源：nmc.cn REST + weather.com.cn）、本地预警条与浮窗 |
 | 后台挂机 | 前台服务 + 三条通知通道 + 开机恢复；震级阈值、响铃次数、音量增强、TTS 播报、震动均可调 |
 | 历史与统计 | SQLite 归档、每日频次、深度直方图、密度表、b 值 / Mc / 能量释放、CSV 导出 |
-| 外观 | 深色 / 纯黑 / 浅色、Material You 动态取色、85–190% 界面缩放、圆角三档（8/12/16）、可关的启动动画、顶部 iOS 式细进度条、「激进 MD3」开关（药丸筛选片 + 可选地图圆角） |
+| 外观 | 深色 / 纯黑 / 浅色 / 跟随系统、Material You 动态取色、85–200% 界面缩放、圆角三档（8/12/16）、可关的启动动画、顶部 iOS 式细进度条、「激进 MD3」开关（药丸筛选片 + 可选地图圆角） |
 
 细到「图例怎么画、走时怎么算、底图怎么烘焙」的实现说明都在 [docs/DESIGN.md](docs/DESIGN.md)。
 
@@ -42,12 +53,14 @@ Compose Multiplatform + Material 3（Material You 动态取色）· Kotlin 2.0 �
 
 两个渠道，包名不同，可以同时装着互不干扰：
 
-| 渠道 | 包名 | 说明 |
-| --- | --- | --- |
-| stable | `com.lira.quakehub` | 主用版本，功能收敛、布局固定 |
-| beta | `com.lira.quakehub.beta` | 试验场：功能多、杂、可自定义项多，稳定性不保证 |
+| 渠道 | 包名 | 页签 | 说明 |
+| --- | --- | --- | --- |
+| stable | `com.lira.quakehub` | 实时 · 历史 · 推测 · 设置 | 主用版本，功能收敛、布局固定 |
+| beta | `com.lira.quakehub.beta` | 实时 · 数据 · 统计 · 推测 · 开发者 · 视图 · 设置 | 试验场：功能多、杂、可自定义项多，稳定性不保证 |
 
 ## 界面
+
+普通窗口（rail 模式）：
 
 ```
 ┌──────────────────────────────────────────────────────┐
@@ -85,14 +98,15 @@ CEIC / HKO / BMKG / CWA / AFAD / IRIS 实测在国内直连不可用，未接入
 ```
 quakehub/
 ├── composeApp/src/androidMain/kotlin/com/lira/quakehub/
-│   ├── data/       Model · Feeds · QuakeDb · QuakeRepository · Settings · WeatherAlerts
-│   ├── analysis/   Analysis（走时 / 强度 / G-R / 大森 / 活动指数）· ProAnalysis
-│   ├── ui/         App · MapShell · Theme · Shindo · EasterEgg
-│   │   ├── components/  Common · MagHero · ActionCard · WaveClock · ActivityRibbon · Charts
+│   ├── data/       Model · Feeds · QuakeDb · QuakeRepository · Settings · WeatherAlerts · LocationProvider
+│   ├── analysis/  Analysis（走时 / 强度 / G-R / 大森 / 活动指数）· ProAnalysis
+│   ├── ui/        App · MapShell · Theme · Shindo · EasterEgg
+│   │   ├── components/  Common · MagHero · ActionCard · WaveClock · ActivityRibbon · DesktopCaptionBar · Charts
+│   │   ├── beta/        BetaApp · BetaShell（β 试验场壳）
 │   │   └── screens/     Live · History · Inference · Settings · Dev
-│   ├── map/        WorldMap · WorldMapData · IntensityField
-│   ├── service/    QuakeWatchService · BootReceiver
-│   └── util/       Geo · Fmt · Alerts
+│   ├── map/       WorldMap · WorldMapData · IntensityField
+│   ├── service/   QuakeWatchService · BootReceiver
+│   └── util/      Geo · Fmt · Alerts
 ├── composeApp/src/androidMain/assets/map/world.bin   烘焙底图（637 KB）
 └── tools/          convert_map.py + Natural Earth 1:50m 原始数据
 ```
@@ -101,7 +115,7 @@ quakehub/
 
 ```bash
 export JAVA_HOME=/path/to/jdk17
-export ANDROID_HOME=/path/to/android-sdk
+export ANDROID_HOME=/path/to/android-sdk   # 需已安装 android-35 平台
 echo "sdk.dir=$ANDROID_HOME" > local.properties
 ./gradlew :composeApp:assembleStableDebug :composeApp:assembleBetaDebug
 ```
@@ -110,7 +124,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 ## 文档
 
-- [CHANGELOG.md](CHANGELOG.md) —— 逐版本改动，从 1.5.0 记到 1.24.5
+- [CHANGELOG.md](CHANGELOG.md) —— 逐版本改动，当前 1.24.14
 - [docs/DESIGN.md](docs/DESIGN.md) —— 界面元素、地图烘焙、走时与震度模型
 
 ## 致谢
