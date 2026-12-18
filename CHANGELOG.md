@@ -7,6 +7,13 @@
 
 ---
 
+## 1.24.8 — 桌面窗口化标题栏（β 探索）
+
+- β 渠道新增 `DesktopCaptionBar`：自由形态（Android 16 desktop windowing / freeform）下把导航标签画进窗口标题栏，形态对齐 Chrome 标签条——左侧品牌徽标 + 字标，右侧药丸标签（选中 `secondaryContainer`），右侧预留系统关闭 / 最大化 / 最小化控件区。
+- MainActivity 在 API 35+ 用 `APPEARANCE_TRANSPARENT_CAPTION_BAR_BACKGROUND`（字面量 0x400）把系统 caption 背景置透明，应用自绘标题区。
+- 依据官方文档 Adaptive Apps / Support desktop windowing：`WindowInsets.captionBar` / `isCaptionBarVisible` / 透明背景标志；compose foundation 1.7.3 暂未提供 captionBar 边衬，β 版先用固定 46 dp 高度。
+- 仅 β 壳接入，stable 保持原样。
+
 ## 1.24.7 — 主题跟随系统 / 沉浸式边到边
 
 - `themeMode` 新增 `system`（默认），`currentColorScheme` 读 `isSystemInDarkTheme()`；设置 → 显示主题行新增「跟随系统」并排第一。
