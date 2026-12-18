@@ -7,6 +7,10 @@
 
 ---
 
+## 1.24.14 — 修复 stable 标题栏被地图遮盖
+
+- stable 壳标题栏原先声明在地图之前，铺满的 WorldMap 作为后绘制兄弟节点把整条 caption 标题栏压到了底层（rail 已隐藏但标签条不可见）；改为放到浮层 Box 之后、BoxWithConstraints 最上层绘制。
+
 ## 1.24.13 — 桌面标题栏进入正式版
 
 - stable 壳接入桌面窗口化 caption 标题栏：复用 β 已验证的 `DesktopCaptionBar`，品牌区靠左、标签药丸居中；caption 可见时左侧 M3 NavigationRail 隐藏，浮层、侧栏与收起态卡片按标题栏高度让出空间。
