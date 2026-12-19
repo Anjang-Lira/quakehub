@@ -28,6 +28,11 @@ Compose Multiplatform + Material 3（Material You 动态取色）· Kotlin 2.0 �
 
 手机 / 普通窗口下仍走左侧 rail 布局，标题栏不渲染。
 
+## 边衬与沉浸
+
+- 地图整幅铺到状态栏、导航栏与打孔屏挖孔下方；浮层（HUD、图例、行动卡、筛选、活动带、时间轴、秒表）整体按 `safeDrawing` 避让系统栏与输入法。
+- 左侧 rail 与悬浮侧栏单独成一层 edge-to-edge：背景铺满整高、伸到状态栏 / 导航栏底下，仅内容按状态栏、`displayCutout` 挖孔与导航栏边衬内缩；打孔屏上标题与卡片不会压进挖孔区域。
+
 ## 功能
 
 | 模块 | 内容 |
@@ -124,7 +129,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 ## 文档
 
-- [CHANGELOG.md](CHANGELOG.md) —— 逐版本改动，当前 1.24.14
+- [CHANGELOG.md](CHANGELOG.md) —— 逐版本改动，当前 1.24.15
 - [docs/DESIGN.md](docs/DESIGN.md) —— 界面元素、地图烘焙、走时与震度模型
 
 ## 致谢
